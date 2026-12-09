@@ -121,6 +121,7 @@
     "install:local": "code --install-extension tmux-integrated-0.1.0.vsix --force"
   },
   "devDependencies": {
+    "@types/mocha": "^10.0.10",
     "@types/node": "^24.19.4",
     "@types/vscode": "^1.146.0",
     "@vscode/test-cli": "^0.0.15",

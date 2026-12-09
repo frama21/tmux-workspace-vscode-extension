@@ -1,12 +1,22 @@
 import { build, context } from "esbuild"
+import { globSync } from "node:fs"
 
 const e2e = process.argv.includes("--e2e")
 const watch = process.argv.includes("--watch")
 
 /** @type {import("esbuild").BuildOptions} */
 const options = {
-  entryPoints: e2e ? ["src/test/e2e-test/index.ts"] : ["src/app/extension.ts"],
-  outfile: e2e ? "out/e2e/index.js" : "dist/extension.js",
+  ...(e2e
+    ? {
+        entryPoints: Object.fromEntries(
+          globSync("src/**/tests/e2e-test/*.e2e.ts").map(f => [
+            f.replace(/^.*\//, "").replace(/\.e2e\.ts$/, ".test"),
+            f
+          ])
+        ),
+        outdir: "out/e2e"
+      }
+    : { entryPoints: ["src/app/extension.ts"], outfile: "dist/extension.js" }),
   bundle: true,
   platform: "node",
   format: "cjs",
