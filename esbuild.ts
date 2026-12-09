@@ -1,13 +1,12 @@
-import { build, context } from "esbuild"
+import { build, context, type BuildOptions } from "esbuild"
 import { globSync, rmSync } from "node:fs"
 
 const e2e = process.argv.includes("--e2e")
 const watch = process.argv.includes("--watch")
 
-/** @type {import("esbuild").BuildOptions} */
 if (e2e) rmSync("out/e2e", { recursive: true, force: true })
 
-const options = {
+const options: BuildOptions = {
   ...(e2e
     ? {
         entryPoints: Object.fromEntries(

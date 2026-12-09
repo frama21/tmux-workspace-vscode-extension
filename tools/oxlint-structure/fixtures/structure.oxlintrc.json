@@ -1,5 +1,5 @@
 {
-  "jsPlugins": ["../index.mjs"],
+  "jsPlugins": ["../index.ts"],
   "rules": {
     "structure/types-in-types": "error",
     "structure/constants-in-constants": "error",
