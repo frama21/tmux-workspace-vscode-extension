@@ -1,0 +1,9 @@
+node_modules
+dist
+out
+.vscode-test
+*.vsix
+package-lock.json
+tools/oxlint-structure/fixtures
+.superpowers
+docs

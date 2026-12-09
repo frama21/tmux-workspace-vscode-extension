@@ -1,0 +1,35 @@
+{
+  "plugins": ["typescript", "import", "jsdoc", "unicorn", "oxc", "vitest"],
+  "jsPlugins": ["./tools/oxlint-structure/index.mjs"],
+  "categories": { "correctness": "error", "suspicious": "warn" },
+  "rules": {
+    "import/no-cycle": "error",
+    "max-lines": ["error", { "max": 300 }],
+    "max-lines-per-function": ["error", { "max": 100 }]
+  },
+  "overrides": [
+    {
+      "files": ["src/**"],
+      "rules": {
+        "structure/types-in-types": "error",
+        "structure/constants-in-constants": "error",
+        "structure/no-export-all": "error",
+        "structure/file-placement": "error",
+        "structure/layer-direction": "error",
+        "structure/require-export-jsdoc": "error"
+      }
+    },
+    {
+      "files": ["**/tests/**", "src/test/**"],
+      "rules": {
+        "structure/types-in-types": "off",
+        "structure/constants-in-constants": "off",
+        "structure/no-export-all": "off",
+        "structure/file-placement": "off",
+        "structure/layer-direction": "off",
+        "structure/require-export-jsdoc": "off"
+      }
+    }
+  ],
+  "ignorePatterns": ["node_modules", "dist", "out", ".vscode-test", "tools/oxlint-structure/fixtures/**"]
+}
