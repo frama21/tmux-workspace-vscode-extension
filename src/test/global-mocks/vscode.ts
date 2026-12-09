@@ -27,10 +27,31 @@ export const window = {
   showQuickPick: vi.fn<(items: string[], options?: unknown) => Promise<string | undefined>>(),
   showInputBox: vi.fn<(options?: unknown) => Promise<string | undefined>>(),
   showWarningMessage: vi.fn<(message: string, ...rest: unknown[]) => Promise<string | undefined>>(),
-  showErrorMessage: vi.fn<(message: string) => Promise<undefined>>()
+  showErrorMessage: vi.fn<(message: string) => Promise<undefined>>(),
+  createTreeView: vi.fn<(id: string, options: unknown) => unknown>()
+}
+
+export enum TreeItemCollapsibleState {
+  None = 0,
+  Collapsed = 1,
+  Expanded = 2
+}
+
+export class TreeItem {
+  id?: string
+  description?: string
+  tooltip?: string
+  contextValue?: string
+  accessibilityInformation?: { label: string }
+  command?: unknown
+  constructor(
+    public label: string,
+    public collapsibleState: TreeItemCollapsibleState = TreeItemCollapsibleState.None
+  ) {}
 }
 
 export const commands = {
+  executeCommand: vi.fn<(id: string, ...args: unknown[]) => Promise<unknown>>(async () => undefined),
   registerCommand: vi.fn<(id: string, handler: (...args: unknown[]) => unknown) => { dispose(): void }>(() => ({
     dispose: () => {}
   }))
@@ -46,6 +67,8 @@ export function resetVscodeMock(): void {
     window.showWarningMessage,
     window.showErrorMessage,
     window.registerTerminalProfileProvider,
+    window.createTreeView,
+    commands.executeCommand,
     commands.registerCommand
   ])
     fn.mockClear()

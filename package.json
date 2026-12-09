@@ -32,8 +32,69 @@
         "title": "Kill Session",
         "category": "tmux",
         "icon": "$(trash)"
+      },
+      {
+        "command": "tmuxIntegrated.refresh",
+        "title": "Refresh",
+        "category": "tmux",
+        "icon": "$(refresh)"
       }
     ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "tmuxIntegrated",
+          "title": "tmux",
+          "icon": "resources/tmux.svg"
+        }
+      ]
+    },
+    "views": {
+      "tmuxIntegrated": [
+        {
+          "id": "tmuxIntegrated.sessions",
+          "name": "Sessions"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "tmuxIntegrated.sessions",
+        "contents": "No tmux sessions.\n[Create tmux Session](command:tmuxIntegrated.create)",
+        "when": "!tmuxIntegrated.tmuxMissing"
+      },
+      {
+        "view": "tmuxIntegrated.sessions",
+        "contents": "tmux was not found on this machine.",
+        "when": "tmuxIntegrated.tmuxMissing"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "tmuxIntegrated.create",
+          "when": "view == tmuxIntegrated.sessions",
+          "group": "navigation@1"
+        },
+        {
+          "command": "tmuxIntegrated.refresh",
+          "when": "view == tmuxIntegrated.sessions",
+          "group": "navigation@2"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "tmuxIntegrated.attach",
+          "when": "view == tmuxIntegrated.sessions && viewItem =~ /^(session|window|pane)$/",
+          "group": "inline@1"
+        },
+        {
+          "command": "tmuxIntegrated.delete",
+          "when": "view == tmuxIntegrated.sessions && viewItem == session",
+          "group": "inline@2"
+        }
+      ]
+    },
     "terminal": {
       "profiles": [
         {
