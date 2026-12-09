@@ -88,6 +88,19 @@ describe("SessionTreeView data", () => {
     expect(vscode.commands.executeCommand).toHaveBeenCalledWith("setContext", "tmuxIntegrated.tmuxMissing", true)
     expect(v.getChildren()).toEqual([])
   })
+  it("resets the missing context and repopulates when tmux appears", async () => {
+    const v = new SessionTreeView(service)
+    list.mockRejectedValue(new TmuxNotFoundError())
+    await v.refresh()
+    list.mockResolvedValue(snap("a"))
+    await v.refresh()
+    expect(vscode.commands.executeCommand).toHaveBeenLastCalledWith(
+      "setContext",
+      "tmuxIntegrated.tmuxMissing",
+      false
+    )
+    expect(v.getChildren()).toHaveLength(1)
+  })
   it("builds window and pane targets with ids", async () => {
     const v = new SessionTreeView(service)
     await v.refresh()

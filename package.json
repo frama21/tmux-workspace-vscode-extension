@@ -45,7 +45,7 @@
         {
           "id": "tmuxIntegrated",
           "title": "tmux",
-          "icon": "$(terminal-tmux)"
+          "icon": "resources/tmux.svg"
         }
       ]
     },
