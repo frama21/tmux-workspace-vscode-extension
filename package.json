@@ -1,14 +1,34 @@
 {
   "name": "tmux-workspace",
   "displayName": "tmux Workspace",
-  "description": "Manage tmux sessions from the VS Code sidebar",
+  "description": "Manage tmux sessions and windows from the VS Code sidebar, each window in its own terminal",
   "icon": "resources/icon.png",
   "galleryBanner": {
     "color": "#1E1E1E",
     "theme": "dark"
   },
-  "publisher": "local",
-  "version": "0.1.0",
+  "publisher": "frama",
+  "version": "1.0.0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/frama21/tmux-workspace-vscode-extension.git"
+  },
+  "bugs": {
+    "url": "https://github.com/frama21/tmux-workspace-vscode-extension/issues"
+  },
+  "homepage": "https://github.com/frama21/tmux-workspace-vscode-extension#readme",
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "tmux",
+    "terminal",
+    "session",
+    "multiplexer",
+    "remote",
+    "ssh"
+  ],
   "private": true,
   "engines": {
     "vscode": "^1.146.0"
@@ -176,8 +196,8 @@
     "test": "bun run test:unit && bun run test:integration && bun run test:e2e",
     "check": "bun tools/manifest.ts --check && bun run typecheck && bun run lint && bun run format:check && bun run test:unit && bun run test:integration",
     "vscode:prepublish": "bun run build",
-    "package": "vsce package --no-dependencies --skip-license --allow-missing-repository",
-    "install:local": "code --install-extension tmux-workspace-0.1.0.vsix --force"
+    "package": "vsce package --no-dependencies",
+    "install:local": "code --install-extension tmux-workspace-1.0.0.vsix --force"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
