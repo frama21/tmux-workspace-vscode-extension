@@ -1,20 +1,32 @@
 # sessions
 
-Lists, creates, kills and attaches to tmux sessions. Talks to tmux only through `execFile` with exact-match (`=name`) targets.
+## Purpose
+
+Lists, creates, kills and attaches to tmux sessions. Talks to tmux only through `execFile` (never a shell).
+Targets use the session id (`$N`) when known, otherwise the exact name (`=name`).
 
 ## Public API (`@/features/sessions`)
 
-`activate`, `createSessionsService`, `createTmuxRunner`, `attachSession`, `terminalName`, `validateSessionName`,
-`onDidChangeSessions`, `TmuxNotFoundError`, `COMMAND_IDS`, and the types `TmuxSession`, `TmuxWindow`, `TmuxPane`,
-`TmuxTarget`, `SessionsSnapshot`, `SessionsService`.
+`activate`, `createSessionsService`, `createTmuxRunner`, `terminalName`, `validateSessionName`,
+`onDidChangeSessions`, `TmuxNotFoundError`, and the types `TmuxSession`, `TmuxWindow`, `TmuxPane`, `TmuxTarget`,
+`SessionsSnapshot`, `SessionsService`.
 
-## Command IDs
+## Contributions (`contributes.json`)
 
-- `tmuxIntegrated.create`
-- `tmuxIntegrated.attach`
-- `tmuxIntegrated.delete`
+Commands `tmuxIntegrated.create`, `tmuxIntegrated.attach`, `tmuxIntegrated.delete`. The view and menus that show
+them belong to sessions-view.
 
-Owns the `tmuxIntegrated.create`, `.attach` and `.delete` command contributions (title, category, icon). The
-view container, view, `viewsWelcome` and menus that surface them belong to sessions-view.
+## Dependencies
 
-Required by sessions-view and terminal-profile.
+None. Required by sessions-view and terminal-profile.
+
+## Tests
+
+- Unit (`tests/unit-test/`): list parsing, name validation, service, attach, commands. `bun run test:unit`
+- Integration (`tests/integration-test/`): real tmux on socket `tmux-integrated-test`. `bun run test:integration`
+- E2E (`tests/e2e-test/sessions.e2e.ts`): create, attach twice, delete. `xvfb-run -a bun run test:e2e`
+
+## Removal
+
+sessions-view and terminal-profile import it, so remove those first (or keep them and expect type errors).
+Then delete this folder and run `bun run manifest`.
