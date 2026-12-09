@@ -23,10 +23,10 @@ async function resolveTarget(
   return session === undefined ? undefined : { session }
 }
 
-async function guarded(action: () => Promise<void>): Promise<void> {
+/** The action returns true when it did work; only then are listeners notified. */
+async function guarded(action: () => Promise<boolean>): Promise<void> {
   try {
-    await action()
-    notifySessionsChanged()
+    if (await action()) notifySessionsChanged()
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     void vscode.window.showErrorMessage(message)
@@ -42,25 +42,31 @@ export function registerSessionsCommands(service: SessionsService): vscode.Dispo
           prompt: "New tmux session name",
           validateInput: validateSessionName
         })
-        if (name !== undefined) await service.create(name)
+        if (name === undefined) return false
+        await service.create(name)
+        return true
       })
     ),
     vscode.commands.registerCommand(COMMAND_IDS.attach, (arg?: unknown) =>
       guarded(async () => {
         const target = await resolveTarget(arg, service, "Attach to tmux session")
-        if (target) await attachSession(target, service)
+        if (!target) return false
+        await attachSession(target, service)
+        return true
       })
     ),
     vscode.commands.registerCommand(COMMAND_IDS.delete, (arg?: unknown) =>
       guarded(async () => {
         const target = await resolveTarget(arg, service, "Kill tmux session")
-        if (!target) return
+        if (!target) return false
         const answer = await vscode.window.showWarningMessage(
           `Kill tmux session "${target.session}"?`,
           { modal: true },
           "Kill"
         )
-        if (answer === "Kill") await service.kill(target.session)
+        if (answer !== "Kill") return false
+        await service.kill(target.session)
+        return true
       })
     )
   ]

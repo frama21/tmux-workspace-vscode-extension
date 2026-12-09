@@ -24,16 +24,23 @@ beforeEach(() => {
   vi.clearAllMocks()
 })
 
+const fired = vi.fn<() => void>()
+onDidChangeSessions(fired)
+
 describe("delete command", () => {
   it("does nothing when cancelled", async () => {
     vi.mocked(vscode.window.showWarningMessage).mockResolvedValue(undefined)
     await handler(COMMAND_IDS.delete)({ target: { session: "dev" } })
     expect(service.kill).not.toHaveBeenCalled()
+    expect(fired).not.toHaveBeenCalled()
+  })
+  it("does not notify when the picker is cancelled", async () => {
+    vi.mocked(vscode.window.showQuickPick).mockResolvedValue(undefined)
+    await handler(COMMAND_IDS.delete)()
+    expect(fired).not.toHaveBeenCalled()
   })
   it("kills and fires change event on confirm", async () => {
     vi.mocked(vscode.window.showWarningMessage).mockResolvedValue("Kill")
-    const fired = vi.fn<() => void>()
-    onDidChangeSessions(fired)
     await handler(COMMAND_IDS.delete)({ target: { session: "dev" } })
     expect(service.kill).toHaveBeenCalledWith("dev")
     expect(fired).toHaveBeenCalled()
@@ -51,5 +58,30 @@ describe("create command", () => {
     vi.mocked(vscode.window.showInputBox).mockResolvedValue("my sess")
     await handler(COMMAND_IDS.create)()
     expect(service.create).toHaveBeenCalledWith("my sess")
+  })
+  it("does not notify when cancelled", async () => {
+    vi.mocked(vscode.window.showInputBox).mockResolvedValue(undefined)
+    await handler(COMMAND_IDS.create)()
+    expect(service.create).not.toHaveBeenCalled()
+    expect(fired).not.toHaveBeenCalled()
+  })
+  it("notifies on success", async () => {
+    vi.mocked(vscode.window.showInputBox).mockResolvedValue("x")
+    await handler(COMMAND_IDS.create)()
+    expect(fired).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("attach command", () => {
+  it("does not notify when the picker is cancelled", async () => {
+    vi.mocked(vscode.window.showQuickPick).mockResolvedValue(undefined)
+    await handler(COMMAND_IDS.attach)()
+    expect(service.select).not.toHaveBeenCalled()
+    expect(fired).not.toHaveBeenCalled()
+  })
+  it("notifies on success", async () => {
+    vi.mocked(vscode.window.createTerminal).mockReturnValue({ show: () => {} })
+    await handler(COMMAND_IDS.attach)({ target: { session: "dev" } })
+    expect(fired).toHaveBeenCalledTimes(1)
   })
 })
