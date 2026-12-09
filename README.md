@@ -1,78 +1,56 @@
 # tmux Workspace
 
-Manage tmux sessions from the VS Code sidebar. Remote/workspace extension, no runtime dependencies.
+Manage tmux sessions from the VS Code sidebar. Every tmux window gets its own VS Code terminal, so a session opens
+as a set of split terminals and keeps running when VS Code closes.
 
 ## Features
 
-- **Sessions view**: a tmux activity-bar view listing sessions, windows and panes (polled every 3 s while visible).
-- **Create / Attach / Kill**: `tmux: Create tmux Session`, and inline attach and kill buttons. Attaching twice reuses the terminal `tmux: <name>`.
-- **Terminal profile**: pick `tmux` from the terminal `+` dropdown.
+- **Sessions view.** A tmux icon in the activity bar lists your sessions, one row each. A session with one window
+  stays a single row; a session with more windows expands into one row per window. Each row shows the running
+  command, and `● attached` marks what is open in a terminal.
+- **Open.** ▶ on a session opens all its windows as split terminals; ▶ on a window opens or focuses only that
+  window. Opening again reuses the terminals that are already there.
+- **Create and add.** `+` in the view title creates a session; `+` on a session row adds a window.
+- **Rename.** ✎ on a row, or right-click → Rename…, renames the session or window. Open terminals stay attached.
+- **Kill.** 🗑 on a session kills the session; 🗑 on a window kills that window and closes its terminal.
+- **Terminal profile.** Pick `tmux` from the terminal panel's `+` dropdown to attach to a session or start a new
+  one.
 
-## Install
+Windows are shown through small hidden helper sessions (grouped with yours), so each terminal can show a different
+window. They disappear when their terminal closes and never appear in the list.
 
-```sh
-bun install
-bun run package        # builds tmux-workspace-0.1.0.vsix
-bun run install:local  # code --install-extension ... --force
-```
+## Requirements
 
-## Scripts
+- tmux installed on the machine where the workspace runs. With Remote - SSH, WSL or Dev Containers that is the
+  remote side; the extension runs there.
+- VS Code 1.146 or later.
 
-| Script            | What                                                                                         |
-| ----------------- | -------------------------------------------------------------------------------------------- |
-| `manifest`        | rebuild `package.json` `contributes` from `src/features/*/contributes.json`                  |
-| `build` / `watch` | bundle `dist/extension.js`                                                                   |
-| `check`           | typecheck, lint, format check, unit + integration tests                                      |
-| `test:e2e`        | VS Code E2E (`xvfb-run -a bun run test:e2e` on headless Linux); uses an isolated tmux server |
-| `package`         | build the `.vsix`                                                                            |
+If tmux is not found, the sidebar says so instead of showing errors.
 
-## Architecture
+## Commands
 
-Feature-based: each folder in `src/features/` owns its code, its manifest entries and its tests.
+| Command                     | Where                           |
+| --------------------------- | ------------------------------- |
+| `tmux: Create tmux Session` | Command Palette, view title `+` |
+| `tmux: Open`                | Command Palette, ▶ on a row     |
+| `tmux: New Window`          | Command Palette, `+` on a row   |
+| `tmux: Kill Session`        | Command Palette, 🗑 on a row     |
+| `tmux: Kill Window`         | 🗑 on a window row               |
+| `tmux: Rename…`             | ✎ on a row, context menu        |
+| `tmux: Refresh`             | View title                      |
 
-```text
-src/
-├── app/                    # entry (extension.ts), feature loader, Feature type
-├── features/<id>/
-│   ├── api/ constants/ types/ helpers/ services/ views/ commands/   # only the folders it needs
-│   ├── tests/{unit-test,integration-test,e2e-test,fixtures}/
-│   ├── contributes.json    # this feature's part of package.json "contributes"
-│   ├── index.ts            # public API; must export activate(context)
-│   └── README.md
-└── test/global-mocks/      # vscode mock for Vitest
-```
+The view refreshes every 3 seconds while it is visible and right after each command.
 
-**Folders.** One kind of content per folder, one topic per file, named `<topic>.<suffix>.ts`: `constants`
-(`UPPER_SNAKE` exports), `types` (every `interface`/`type`), `helpers` (pure functions), `api` (tmux process
-transport), `services` (workflows and I/O), `views` (TreeDataProviders, `*.view.ts`), `commands`
-(command registration). Every folder has an `index.ts` barrel with named exports; no `export *`.
+## Contributing
 
-**Imports.** Layers point down only: `constants`, `types` → `helpers` → `api` → `services` → `views` →
-`commands` → feature `index.ts`. `constants`, `types`, `helpers` and `api` may import `vscode` only as a type.
-Other folders are reached through their barrel (`../services`); another feature only through
-`@/features/<id>`. All of this is enforced by `bun run lint` (oxlint plus the local plugin in
-`tools/oxlint-structure/`), with `import/no-cycle`, file and function size limits, and JSDoc on exports.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, the architecture and the tests.
 
-**Discovery.** `esbuild.ts` turns `src/features/*/index.ts` into the module `virtual:features`; the loader in
-`src/app/` activates each feature in its own `try/catch`, so one failing feature never stops the others.
-`bun tools/manifest.ts` merges every `contributes.json` into `package.json`; `bun run check` fails when they
-are out of sync. No central list of features exists.
+## License
 
-### Add a feature
+[MIT](LICENSE).
 
-1. Create `src/features/<id>/` with `index.ts` exporting `activate(context)` and a `README.md`.
-2. Put its commands, views and menus in `src/features/<id>/contributes.json`, then run `bun run manifest`.
-3. Add tests under `tests/`. Use another feature only through its `index.ts`.
+## Icon and trademark
 
-### Remove a feature
-
-1. Delete `src/features/<id>/` and run `bun run manifest`.
-2. Run `bun run check`. It fails only if another feature imports the removed one; each feature README lists
-   who depends on it (`sessions` is required by the other two).
-
-### Test
-
-- `bun run test:unit`: Vitest, `vscode` mocked.
-- `bun run test:integration`: Vitest against a real tmux on isolated `-L` sockets.
-- `xvfb-run -a bun run test:e2e`: the extension in a VS Code Extension Development Host, with an isolated
-  tmux server.
+The extension icons are derived from the [tmux logo](https://github.com/tmux/tmux/tree/master/logo) by Jason
+Long, used under the ISC license; the full notice is in `resources/TMUX-LOGO-LICENSE`. This extension is not
+affiliated with or endorsed by the tmux project.
