@@ -25,3 +25,4 @@ Thumbs.db
 # AI tooling (local only)
 .claude/
 .superpowers/
+graphify-out
