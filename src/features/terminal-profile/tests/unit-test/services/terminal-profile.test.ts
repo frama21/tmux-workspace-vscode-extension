@@ -27,10 +27,11 @@ beforeEach(() => {
 describe("resolveTmuxProfile", () => {
   it("opens an existing session", async () => {
     vi.mocked(vscode.window.showQuickPick).mockResolvedValue("dev")
-    const profile = await resolveTmuxProfile(service)
+    const iconPath = { light: "l", dark: "d" } as never
+    const profile = await resolveTmuxProfile(service, iconPath)
     expect(vi.mocked(vscode.window.showQuickPick).mock.calls[0]?.[0]).toEqual(["dev", "ops", NEW_SESSION_LABEL])
     expect(profile).toMatchObject({
-      options: { name: "tmux: dev", shellPath: "tmux", shellArgs: ["new-session", "-A", "-s", "dev"] }
+      options: { name: "tmux: dev", shellPath: "tmux", shellArgs: ["new-session", "-A", "-s", "dev"], iconPath }
     })
   })
   it("asks for a name on new session", async () => {

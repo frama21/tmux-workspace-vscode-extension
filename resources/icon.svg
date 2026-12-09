@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>tmux Integrated</title>
+  <!-- Derived from the tmux logo by Jason Long (ISC); see resources/TMUX-LOGO-LICENSE. -->
+  <rect width="256" height="256" rx="52" fill="#F4F4F4"/>
+  <g transform="translate(28 28) scale(0.78125)">
+    <path fill="#3C3C3C" fill-rule="evenodd" d="M46,28 H122 V158 H24 V50 A22,22 0 0 1 46,28 Z"/>
+    <path fill="#3C3C3C" fill-rule="evenodd" d="M134,28 H210 A22,22 0 0 1 232,50 V87 H134 V28 Z"/>
+    <path fill="#3C3C3C" fill-rule="evenodd" d="M134,99 H232 V158 H134 V99 Z"/>
+    <path fill="#1BB91F" fill-rule="evenodd" d="M24,170 H232 V206 A22,22 0 0 1 210,228 H46 A22,22 0 0 1 24,206 V170 Z M46,191 H66 V209 H46 V191 Z M80,191 H128 V209 H80 V191 Z M142,191 H162 V209 H142 V191 Z"/>
+  </g>
+</svg>

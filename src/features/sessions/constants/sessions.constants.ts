@@ -6,3 +6,9 @@ export const COMMAND_IDS = {
   killWindow: "tmuxWorkspace.killWindow",
   rename: "tmuxWorkspace.rename"
 } as const
+
+/** Terminal icon files, relative to the extension root. */
+export const TERMINAL_ICON = {
+  light: "resources/terminal-light.svg",
+  dark: "resources/terminal-dark.svg"
+} as const

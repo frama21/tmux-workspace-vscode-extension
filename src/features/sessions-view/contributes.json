@@ -12,7 +12,7 @@
       {
         "id": "tmuxWorkspace",
         "title": "tmux",
-        "icon": "resources/tmux.svg"
+        "icon": "resources/activity-bar.svg"
       }
     ]
   },

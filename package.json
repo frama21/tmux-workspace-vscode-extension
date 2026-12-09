@@ -2,6 +2,11 @@
   "name": "tmux-workspace",
   "displayName": "tmux Workspace",
   "description": "Manage tmux sessions from the VS Code sidebar",
+  "icon": "resources/icon.png",
+  "galleryBanner": {
+    "color": "#1E1E1E",
+    "theme": "dark"
+  },
   "publisher": "local",
   "version": "0.1.0",
   "private": true,
@@ -63,7 +68,7 @@
         {
           "id": "tmuxWorkspace",
           "title": "tmux",
-          "icon": "resources/tmux.svg"
+          "icon": "resources/activity-bar.svg"
         }
       ]
     },
@@ -148,7 +153,10 @@
         {
           "id": "tmuxWorkspace.profile",
           "title": "tmux",
-          "icon": "terminal-tmux"
+          "icon": {
+            "light": "resources/terminal-light.svg",
+            "dark": "resources/terminal-dark.svg"
+          }
         }
       ]
     }

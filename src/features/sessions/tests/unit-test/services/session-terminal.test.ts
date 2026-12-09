@@ -80,6 +80,12 @@ describe("attachSession", () => {
     })
     expect(first.show).toHaveBeenCalled()
   })
+  it("gives every terminal it opens the icon", async () => {
+    const iconPath = { light: "l", dark: "d" } as never
+    await attachSession({ session: "dev" }, service, iconPath)
+    const calls = vi.mocked(vscode.window.createTerminal).mock.calls.map(([o]) => o)
+    expect(calls).toEqual([expect.objectContaining({ iconPath }), expect.objectContaining({ iconPath })])
+  })
   it("opens only the target window", async () => {
     await attachSession({ session: "dev", sessionId: "$3", windowIndex: 1 }, service)
     expect(vscode.window.createTerminal).toHaveBeenCalledTimes(1)

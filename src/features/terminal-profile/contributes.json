@@ -4,7 +4,10 @@
       {
         "id": "tmuxWorkspace.profile",
         "title": "tmux",
-        "icon": "terminal-tmux"
+        "icon": {
+          "light": "resources/terminal-light.svg",
+          "dark": "resources/terminal-dark.svg"
+        }
       }
     ]
   }

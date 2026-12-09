@@ -15,7 +15,7 @@ export class EventEmitter<T> {
 }
 
 export class TerminalProfile {
-  constructor(public options: { name: string; shellPath?: string; shellArgs?: string[] }) {}
+  constructor(public options: { name: string; shellPath?: string; shellArgs?: string[]; iconPath?: unknown }) {}
 }
 
 export const window = {
