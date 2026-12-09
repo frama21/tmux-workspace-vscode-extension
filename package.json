@@ -33,7 +33,16 @@
         "category": "tmux",
         "icon": "$(trash)"
       }
-    ]
+    ],
+    "terminal": {
+      "profiles": [
+        {
+          "id": "tmuxIntegrated.profile",
+          "title": "tmux",
+          "icon": "terminal-tmux"
+        }
+      ]
+    }
   },
   "scripts": {
     "build": "node esbuild.mjs",

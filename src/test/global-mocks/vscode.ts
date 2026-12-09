@@ -14,7 +14,14 @@ export class EventEmitter<T> {
   }
 }
 
+export class TerminalProfile {
+  constructor(public options: { name: string; shellPath?: string; shellArgs?: string[] }) {}
+}
+
 export const window = {
+  registerTerminalProfileProvider: vi.fn<(id: string, provider: unknown) => { dispose(): void }>(() => ({
+    dispose: () => {}
+  })),
   terminals: [] as unknown[],
   createTerminal: vi.fn<(options: unknown) => unknown>(),
   showQuickPick: vi.fn<(items: string[], options?: unknown) => Promise<string | undefined>>(),
@@ -38,6 +45,7 @@ export function resetVscodeMock(): void {
     window.showInputBox,
     window.showWarningMessage,
     window.showErrorMessage,
+    window.registerTerminalProfileProvider,
     commands.registerCommand
   ])
     fn.mockClear()
