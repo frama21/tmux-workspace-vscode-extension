@@ -116,4 +116,4 @@ outside VS Code, and a slow or hanging tmux.
 1. Bump `version` in `package.json` and add a `CHANGELOG.md` entry.
 2. `bun run check`, then `bun run package`.
 3. `bunx @vscode/vsce publish --packagePath tmux-workspace-<version>.vsix` with a Marketplace token for the
-   `frama` publisher.
+   `frama21` publisher.
