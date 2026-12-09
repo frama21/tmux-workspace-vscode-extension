@@ -52,7 +52,7 @@ describe("viewSessionArgs", () => {
       "$3",
       ";",
       "set-option",
-      "@tmux-integrated-view",
+      "@tmux-workspace-view",
       "$3",
       ";",
       "set-option",

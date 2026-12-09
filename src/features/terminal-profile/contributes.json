@@ -2,7 +2,7 @@
   "terminal": {
     "profiles": [
       {
-        "id": "tmuxIntegrated.profile",
+        "id": "tmuxWorkspace.profile",
         "title": "tmux",
         "icon": "terminal-tmux"
       }

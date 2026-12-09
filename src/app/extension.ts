@@ -7,7 +7,7 @@ import { loadFeatures } from "./services"
  * @param context - Extension context that owns the disposables.
  */
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
-  const log = vscode.window.createOutputChannel("tmux-integrated", { log: true })
+  const log = vscode.window.createOutputChannel("tmux-workspace", { log: true })
   context.subscriptions.push(log)
   await loadFeatures(features, context, log)
 }

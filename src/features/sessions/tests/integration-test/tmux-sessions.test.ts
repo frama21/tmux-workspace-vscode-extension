@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from "vitest"
 import { TmuxCommandError, createTmuxRunner } from "../../api"
 import { createSessionsService } from "../../services"
 
-const run = createTmuxRunner({ socketName: "tmux-integrated-test" })
+const run = createTmuxRunner({ socketName: "tmux-workspace-test" })
 const service = createSessionsService(run)
 const names = async () => (await service.list()).sessions.map(s => s.name)
 
@@ -60,7 +60,7 @@ describe("tmux sessions (isolated socket)", () => {
     const base = (await service.list()).sessions.find(s => s.name === "base")
     if (!base) throw new Error("no base session")
     // Detached here, so destroy-unattached is left out: it would end the view at once.
-    await run(["new-session", "-d", "-t", base.id, ";", "set-option", "@tmux-integrated-view", base.id])
+    await run(["new-session", "-d", "-t", base.id, ";", "set-option", "@tmux-workspace-view", base.id])
     const groupOf = async () =>
       (await run(["list-sessions", "-F", "#{session_group}"])).split("\n").filter(g => g === "base")
     expect(await groupOf()).toHaveLength(2)

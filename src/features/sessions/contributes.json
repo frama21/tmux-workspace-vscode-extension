@@ -1,37 +1,37 @@
 {
   "commands": [
     {
-      "command": "tmuxIntegrated.create",
+      "command": "tmuxWorkspace.create",
       "title": "Create tmux Session",
       "category": "tmux",
       "icon": "$(add)"
     },
     {
-      "command": "tmuxIntegrated.newWindow",
+      "command": "tmuxWorkspace.newWindow",
       "title": "New Window",
       "category": "tmux",
       "icon": "$(add)"
     },
     {
-      "command": "tmuxIntegrated.attach",
+      "command": "tmuxWorkspace.attach",
       "title": "Open",
       "category": "tmux",
       "icon": "$(play)"
     },
     {
-      "command": "tmuxIntegrated.delete",
+      "command": "tmuxWorkspace.delete",
       "title": "Kill Session",
       "category": "tmux",
       "icon": "$(trash)"
     },
     {
-      "command": "tmuxIntegrated.killWindow",
+      "command": "tmuxWorkspace.killWindow",
       "title": "Kill Window",
       "category": "tmux",
       "icon": "$(trash)"
     },
     {
-      "command": "tmuxIntegrated.rename",
+      "command": "tmuxWorkspace.rename",
       "title": "Rename\u2026",
       "category": "tmux",
       "icon": "$(edit)"
@@ -40,11 +40,11 @@
   "menus": {
     "commandPalette": [
       {
-        "command": "tmuxIntegrated.killWindow",
+        "command": "tmuxWorkspace.killWindow",
         "when": "false"
       },
       {
-        "command": "tmuxIntegrated.rename",
+        "command": "tmuxWorkspace.rename",
         "when": "false"
       }
     ]

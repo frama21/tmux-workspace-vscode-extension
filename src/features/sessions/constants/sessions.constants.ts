@@ -1,8 +1,8 @@
 export const COMMAND_IDS = {
-  create: "tmuxIntegrated.create",
-  attach: "tmuxIntegrated.attach",
-  newWindow: "tmuxIntegrated.newWindow",
-  delete: "tmuxIntegrated.delete",
-  killWindow: "tmuxIntegrated.killWindow",
-  rename: "tmuxIntegrated.rename"
+  create: "tmuxWorkspace.create",
+  attach: "tmuxWorkspace.attach",
+  newWindow: "tmuxWorkspace.newWindow",
+  delete: "tmuxWorkspace.delete",
+  killWindow: "tmuxWorkspace.killWindow",
+  rename: "tmuxWorkspace.rename"
 } as const

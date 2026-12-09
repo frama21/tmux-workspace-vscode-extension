@@ -1,7 +1,7 @@
 export const FIELD_SEPARATOR = "\u001f"
 
 /** Session option marking a hidden per-window view session; its value is the id of the session it views. */
-export const VIEW_OPTION = "@tmux-integrated-view"
+export const VIEW_OPTION = "@tmux-workspace-view"
 
 export const LIST_FORMAT = [
   "#{session_name}",

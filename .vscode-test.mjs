@@ -4,7 +4,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 
 // tmux silently falls back to the real server if TMUX_TMPDIR does not exist, so create it first.
-const TMUX_TMPDIR = mkdtempSync(join(tmpdir(), "ti-e2e-"))
+const TMUX_TMPDIR = mkdtempSync(join(tmpdir(), "tw-e2e-"))
 
 // Glob order is unspecified; the activation test must run before anything activates the extension.
 const files = readdirSync("out/e2e")

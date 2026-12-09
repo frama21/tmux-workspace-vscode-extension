@@ -1,4 +1,4 @@
-# tmux Integrated
+# tmux Workspace
 
 Manage tmux sessions from the VS Code sidebar. Remote/workspace extension, no runtime dependencies.
 
@@ -12,7 +12,7 @@ Manage tmux sessions from the VS Code sidebar. Remote/workspace extension, no ru
 
 ```sh
 bun install
-bun run package        # builds tmux-integrated-0.1.0.vsix
+bun run package        # builds tmux-workspace-0.1.0.vsix
 bun run install:local  # code --install-extension ... --force
 ```
 

@@ -6,7 +6,7 @@ Lists, creates, kills and attaches to tmux sessions. Talks to tmux only through 
 Targets use the session id (`$N`) when known, otherwise the exact name (`=name`).
 
 Opening is per window: each tmux window gets its own VS Code terminal (`tmux: <session>:<index>`) backed by a
-hidden grouped **view session** (session option `@tmux-integrated-view`, `destroy-unattached on`). Opening a session
+hidden grouped **view session** (session option `@tmux-workspace-view`, `destroy-unattached on`). Opening a session
 opens all its windows split side by side. `list` hides view sessions; `kill` kills them with their session.
 
 ## Public API (`@/features/sessions`)
@@ -17,7 +17,7 @@ opens all its windows split side by side. `list` hides view sessions; `kill` kil
 
 ## Contributions (`contributes.json`)
 
-Commands `tmuxIntegrated.create`, `tmuxIntegrated.attach`, `tmuxIntegrated.delete`. The view and menus that show
+Commands `tmuxWorkspace.create`, `tmuxWorkspace.attach`, `tmuxWorkspace.delete`. The view and menus that show
 them belong to sessions-view.
 
 ## Dependencies
@@ -27,7 +27,7 @@ None. Required by sessions-view and terminal-profile.
 ## Tests
 
 - Unit (`tests/unit-test/`): list parsing, name validation, service, attach, commands. `bun run test:unit`
-- Integration (`tests/integration-test/`): real tmux on socket `tmux-integrated-test`. `bun run test:integration`
+- Integration (`tests/integration-test/`): real tmux on socket `tmux-workspace-test`. `bun run test:integration`
 - E2E (`tests/e2e-test/sessions.e2e.ts`): create, attach twice, delete. `xvfb-run -a bun run test:e2e`
 
 ## Removal

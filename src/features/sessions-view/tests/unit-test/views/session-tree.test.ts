@@ -88,7 +88,7 @@ describe("SessionTreeView data", () => {
     await v.refresh()
     list.mockRejectedValue(new TmuxNotFoundError())
     await v.refresh()
-    expect(vscode.commands.executeCommand).toHaveBeenCalledWith("setContext", "tmuxIntegrated.tmuxMissing", true)
+    expect(vscode.commands.executeCommand).toHaveBeenCalledWith("setContext", "tmuxWorkspace.tmuxMissing", true)
     expect(v.getChildren()).toEqual([])
   })
   it("resets the missing context and repopulates when tmux appears", async () => {
@@ -99,7 +99,7 @@ describe("SessionTreeView data", () => {
     await v.refresh()
     expect(vscode.commands.executeCommand).toHaveBeenLastCalledWith(
       "setContext",
-      "tmuxIntegrated.tmuxMissing",
+      "tmuxWorkspace.tmuxMissing",
       false
     )
     expect(v.getChildren()).toHaveLength(1)

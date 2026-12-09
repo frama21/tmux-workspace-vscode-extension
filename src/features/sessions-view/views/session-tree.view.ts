@@ -29,7 +29,7 @@ export class SessionTreeView implements vscode.TreeDataProvider<SessionTreeNode>
       if (error instanceof TmuxNotFoundError) {
         this.apply(emptySnapshot)
         this.setMissing(true)
-      } else console.error("tmux-integrated: list failed", error)
+      } else console.error("tmux-workspace: list failed", error)
     } finally {
       this.inFlight = false
     }

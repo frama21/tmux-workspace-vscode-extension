@@ -1,6 +1,6 @@
 {
-  "name": "tmux-integrated",
-  "displayName": "tmux Integrated",
+  "name": "tmux-workspace",
+  "displayName": "tmux Workspace",
   "description": "Manage tmux sessions from the VS Code sidebar",
   "publisher": "local",
   "version": "0.1.0",
@@ -16,43 +16,43 @@
   "contributes": {
     "commands": [
       {
-        "command": "tmuxIntegrated.refresh",
+        "command": "tmuxWorkspace.refresh",
         "title": "Refresh",
         "category": "tmux",
         "icon": "$(refresh)"
       },
       {
-        "command": "tmuxIntegrated.create",
+        "command": "tmuxWorkspace.create",
         "title": "Create tmux Session",
         "category": "tmux",
         "icon": "$(add)"
       },
       {
-        "command": "tmuxIntegrated.newWindow",
+        "command": "tmuxWorkspace.newWindow",
         "title": "New Window",
         "category": "tmux",
         "icon": "$(add)"
       },
       {
-        "command": "tmuxIntegrated.attach",
+        "command": "tmuxWorkspace.attach",
         "title": "Open",
         "category": "tmux",
         "icon": "$(play)"
       },
       {
-        "command": "tmuxIntegrated.delete",
+        "command": "tmuxWorkspace.delete",
         "title": "Kill Session",
         "category": "tmux",
         "icon": "$(trash)"
       },
       {
-        "command": "tmuxIntegrated.killWindow",
+        "command": "tmuxWorkspace.killWindow",
         "title": "Kill Window",
         "category": "tmux",
         "icon": "$(trash)"
       },
       {
-        "command": "tmuxIntegrated.rename",
+        "command": "tmuxWorkspace.rename",
         "title": "Rename…",
         "category": "tmux",
         "icon": "$(edit)"
@@ -61,84 +61,84 @@
     "viewsContainers": {
       "activitybar": [
         {
-          "id": "tmuxIntegrated",
+          "id": "tmuxWorkspace",
           "title": "tmux",
           "icon": "resources/tmux.svg"
         }
       ]
     },
     "views": {
-      "tmuxIntegrated": [
+      "tmuxWorkspace": [
         {
-          "id": "tmuxIntegrated.sessions",
+          "id": "tmuxWorkspace.sessions",
           "name": "Sessions"
         }
       ]
     },
     "viewsWelcome": [
       {
-        "view": "tmuxIntegrated.sessions",
-        "contents": "No tmux sessions.\n[Create tmux Session](command:tmuxIntegrated.create)",
-        "when": "!tmuxIntegrated.tmuxMissing"
+        "view": "tmuxWorkspace.sessions",
+        "contents": "No tmux sessions.\n[Create tmux Session](command:tmuxWorkspace.create)",
+        "when": "!tmuxWorkspace.tmuxMissing"
       },
       {
-        "view": "tmuxIntegrated.sessions",
+        "view": "tmuxWorkspace.sessions",
         "contents": "tmux was not found on this machine.",
-        "when": "tmuxIntegrated.tmuxMissing"
+        "when": "tmuxWorkspace.tmuxMissing"
       }
     ],
     "menus": {
       "view/title": [
         {
-          "command": "tmuxIntegrated.create",
-          "when": "view == tmuxIntegrated.sessions",
+          "command": "tmuxWorkspace.create",
+          "when": "view == tmuxWorkspace.sessions",
           "group": "navigation@1"
         },
         {
-          "command": "tmuxIntegrated.refresh",
-          "when": "view == tmuxIntegrated.sessions",
+          "command": "tmuxWorkspace.refresh",
+          "when": "view == tmuxWorkspace.sessions",
           "group": "navigation@2"
         }
       ],
       "view/item/context": [
         {
-          "command": "tmuxIntegrated.attach",
-          "when": "view == tmuxIntegrated.sessions && viewItem =~ /^(session|window)$/",
+          "command": "tmuxWorkspace.attach",
+          "when": "view == tmuxWorkspace.sessions && viewItem =~ /^(session|window)$/",
           "group": "inline@1"
         },
         {
-          "command": "tmuxIntegrated.rename",
-          "when": "view == tmuxIntegrated.sessions && viewItem =~ /^(session|window)$/",
+          "command": "tmuxWorkspace.rename",
+          "when": "view == tmuxWorkspace.sessions && viewItem =~ /^(session|window)$/",
           "group": "inline@2"
         },
         {
-          "command": "tmuxIntegrated.newWindow",
-          "when": "view == tmuxIntegrated.sessions && viewItem == session",
+          "command": "tmuxWorkspace.newWindow",
+          "when": "view == tmuxWorkspace.sessions && viewItem == session",
           "group": "inline@3"
         },
         {
-          "command": "tmuxIntegrated.delete",
-          "when": "view == tmuxIntegrated.sessions && viewItem == session",
+          "command": "tmuxWorkspace.delete",
+          "when": "view == tmuxWorkspace.sessions && viewItem == session",
           "group": "inline@4"
         },
         {
-          "command": "tmuxIntegrated.killWindow",
-          "when": "view == tmuxIntegrated.sessions && viewItem == window",
+          "command": "tmuxWorkspace.killWindow",
+          "when": "view == tmuxWorkspace.sessions && viewItem == window",
           "group": "inline@4"
         },
         {
-          "command": "tmuxIntegrated.rename",
-          "when": "view == tmuxIntegrated.sessions && viewItem =~ /^(session|window)$/",
+          "command": "tmuxWorkspace.rename",
+          "when": "view == tmuxWorkspace.sessions && viewItem =~ /^(session|window)$/",
           "group": "1_modify@1"
         }
       ],
       "commandPalette": [
         {
-          "command": "tmuxIntegrated.killWindow",
+          "command": "tmuxWorkspace.killWindow",
           "when": "false"
         },
         {
-          "command": "tmuxIntegrated.rename",
+          "command": "tmuxWorkspace.rename",
           "when": "false"
         }
       ]
@@ -146,7 +146,7 @@
     "terminal": {
       "profiles": [
         {
-          "id": "tmuxIntegrated.profile",
+          "id": "tmuxWorkspace.profile",
           "title": "tmux",
           "icon": "terminal-tmux"
         }
@@ -169,7 +169,7 @@
     "check": "bun tools/manifest.ts --check && bun run typecheck && bun run lint && bun run format:check && bun run test:unit && bun run test:integration",
     "vscode:prepublish": "bun run build",
     "package": "vsce package --no-dependencies --skip-license --allow-missing-repository",
-    "install:local": "code --install-extension tmux-integrated-0.1.0.vsix --force"
+    "install:local": "code --install-extension tmux-workspace-0.1.0.vsix --force"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",

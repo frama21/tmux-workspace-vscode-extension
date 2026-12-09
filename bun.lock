@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "tmux-integrated",
+      "name": "tmux-workspace",
       "devDependencies": {
         "@types/mocha": "^10.0.10",
         "@types/node": "^24.19.4",

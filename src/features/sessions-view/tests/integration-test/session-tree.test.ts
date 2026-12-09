@@ -3,7 +3,7 @@ import { createSessionsService, createTmuxRunner } from "@/features/sessions"
 import { SessionTreeView } from "../../views"
 
 // Own socket: integration files run in parallel with the sessions feature's tests.
-const run = createTmuxRunner({ socketName: "tmux-integrated-test-view" })
+const run = createTmuxRunner({ socketName: "tmux-workspace-test-view" })
 const view = new SessionTreeView(createSessionsService(run))
 
 afterAll(async () => {

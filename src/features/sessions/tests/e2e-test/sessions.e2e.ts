@@ -21,19 +21,19 @@ async function waitFor(check: () => Promise<boolean>): Promise<void> {
 
 suite("sessions", () => {
   test("create, open every window split (idempotent) and delete with its view sessions", async () => {
-    assert.ok(process.env["TMUX_TMPDIR"]?.includes("ti-e2e-"), "must not touch the real tmux server")
+    assert.ok(process.env["TMUX_TMPDIR"]?.includes("tw-e2e-"), "must not touch the real tmux server")
     const win = vscode.window as unknown as Record<string, unknown>
     win["showInputBox"] = async () => "e2e"
     win["showWarningMessage"] = async () => "Kill"
 
-    await vscode.commands.executeCommand("workbench.view.extension.tmuxIntegrated")
-    await vscode.commands.executeCommand("tmuxIntegrated.create")
+    await vscode.commands.executeCommand("workbench.view.extension.tmuxWorkspace")
+    await vscode.commands.executeCommand("tmuxWorkspace.create")
     assert.ok((await sessionNames()).includes("e2e"))
 
     await run("tmux", ["new-window", "-d", "-t", "=e2e"], { env })
     const arg = { target: { session: "e2e" } }
-    await vscode.commands.executeCommand("tmuxIntegrated.attach", arg)
-    await vscode.commands.executeCommand("tmuxIntegrated.attach", arg)
+    await vscode.commands.executeCommand("tmuxWorkspace.attach", arg)
+    await vscode.commands.executeCommand("tmuxWorkspace.attach", arg)
     const names = vscode.window.terminals.map(t => t.name).filter(n => n.startsWith("tmux: e2e:"))
     assert.strictEqual(new Set(names).size, 2)
     assert.strictEqual(names.length, 2)
@@ -44,16 +44,16 @@ suite("sessions", () => {
 
     // After a rename the open terminals are still found by their tmux arguments: no duplicates.
     win["showInputBox"] = async () => "e2e-renamed"
-    await vscode.commands.executeCommand("tmuxIntegrated.rename", {
+    await vscode.commands.executeCommand("tmuxWorkspace.rename", {
       session: { name: "e2e" },
       target: { session: "e2e" }
     })
     assert.ok((await sessionNames()).includes("e2e-renamed"))
     const renamed = { target: { session: "e2e-renamed" } }
-    await vscode.commands.executeCommand("tmuxIntegrated.attach", renamed)
+    await vscode.commands.executeCommand("tmuxWorkspace.attach", renamed)
     assert.strictEqual(vscode.window.terminals.filter(t => t.name.startsWith("tmux: e2e")).length, 2)
 
-    await vscode.commands.executeCommand("tmuxIntegrated.delete", renamed)
+    await vscode.commands.executeCommand("tmuxWorkspace.delete", renamed)
     assert.deepStrictEqual(await sessionNames(), [])
   })
 })
