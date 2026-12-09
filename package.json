@@ -28,8 +28,14 @@
         "icon": "$(add)"
       },
       {
+        "command": "tmuxIntegrated.newWindow",
+        "title": "New Window",
+        "category": "tmux",
+        "icon": "$(add)"
+      },
+      {
         "command": "tmuxIntegrated.attach",
-        "title": "Attach",
+        "title": "Open",
         "category": "tmux",
         "icon": "$(play)"
       },
@@ -38,6 +44,18 @@
         "title": "Kill Session",
         "category": "tmux",
         "icon": "$(trash)"
+      },
+      {
+        "command": "tmuxIntegrated.killWindow",
+        "title": "Kill Window",
+        "category": "tmux",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "tmuxIntegrated.rename",
+        "title": "Rename…",
+        "category": "tmux",
+        "icon": "$(edit)"
       }
     ],
     "viewsContainers": {
@@ -85,13 +103,43 @@
       "view/item/context": [
         {
           "command": "tmuxIntegrated.attach",
-          "when": "view == tmuxIntegrated.sessions && viewItem =~ /^(session|window|pane)$/",
+          "when": "view == tmuxIntegrated.sessions && viewItem =~ /^(session|window)$/",
           "group": "inline@1"
+        },
+        {
+          "command": "tmuxIntegrated.rename",
+          "when": "view == tmuxIntegrated.sessions && viewItem =~ /^(session|window)$/",
+          "group": "inline@2"
+        },
+        {
+          "command": "tmuxIntegrated.newWindow",
+          "when": "view == tmuxIntegrated.sessions && viewItem == session",
+          "group": "inline@3"
         },
         {
           "command": "tmuxIntegrated.delete",
           "when": "view == tmuxIntegrated.sessions && viewItem == session",
-          "group": "inline@2"
+          "group": "inline@4"
+        },
+        {
+          "command": "tmuxIntegrated.killWindow",
+          "when": "view == tmuxIntegrated.sessions && viewItem == window",
+          "group": "inline@4"
+        },
+        {
+          "command": "tmuxIntegrated.rename",
+          "when": "view == tmuxIntegrated.sessions && viewItem =~ /^(session|window)$/",
+          "group": "1_modify@1"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "tmuxIntegrated.killWindow",
+          "when": "false"
+        },
+        {
+          "command": "tmuxIntegrated.rename",
+          "when": "false"
         }
       ]
     },

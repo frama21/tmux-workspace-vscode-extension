@@ -12,8 +12,11 @@ const service: SessionsService = {
     sessions: [{ name: "dev" }, { name: "ops" }] as never
   })),
   create: vi.fn<SessionsService["create"]>(async () => {}),
+  newWindow: vi.fn<SessionsService["newWindow"]>(async () => {}),
   kill: vi.fn<SessionsService["kill"]>(async () => {}),
-  select: vi.fn<SessionsService["select"]>(async () => {})
+  killWindow: vi.fn<SessionsService["killWindow"]>(async () => {}),
+  renameSession: vi.fn<SessionsService["renameSession"]>(async () => {}),
+  renameWindow: vi.fn<SessionsService["renameWindow"]>(async () => {})
 }
 
 beforeEach(() => {

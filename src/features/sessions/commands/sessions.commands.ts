@@ -1,15 +1,25 @@
 import * as vscode from "vscode"
 import { COMMAND_IDS } from "../constants"
-import { toTarget, validateSessionName } from "../helpers"
-import { attachSession, notifySessionsChanged } from "../services"
+import { toRowName, toTarget, validateSessionName, validateWindowName } from "../helpers"
+import { attachSession, findWindowTerminal, notifySessionsChanged } from "../services"
 import type { SessionsService, TmuxTarget } from "../types"
 
-async function pickSession(service: SessionsService, placeHolder: string): Promise<string | undefined> {
+/**
+ * Picks a session; the only one is taken without asking.
+ * @param service - Sessions service used to list sessions.
+ * @param placeHolder - QuickPick placeholder.
+ * @returns The chosen session as a target, or undefined when cancelled.
+ */
+async function pickSession(service: SessionsService, placeHolder: string): Promise<TmuxTarget | undefined> {
   const { sessions } = await service.list()
-  return vscode.window.showQuickPick(
+  const only = sessions.length === 1 ? sessions[0] : undefined
+  if (only) return { session: only.name, sessionId: only.id }
+  const name = await vscode.window.showQuickPick(
     sessions.map(s => s.name),
     { placeHolder }
   )
+  const picked = sessions.find(s => s.name === name)
+  return picked && { session: picked.name, sessionId: picked.id }
 }
 
 async function resolveTarget(
@@ -17,10 +27,7 @@ async function resolveTarget(
   service: SessionsService,
   placeHolder: string
 ): Promise<TmuxTarget | undefined> {
-  const target = toTarget(arg)
-  if (target) return target
-  const session = await pickSession(service, placeHolder)
-  return session === undefined ? undefined : { session }
+  return toTarget(arg) ?? pickSession(service, placeHolder)
 }
 
 /**
@@ -37,7 +44,7 @@ async function guarded(action: () => Promise<boolean>): Promise<void> {
 }
 
 /**
- * Registers the create, attach and delete commands and returns their disposables.
+ * Registers the create, attach, new-window, rename, delete and kill-window commands and returns their disposables.
  * @param service - Sessions service used to talk to tmux.
  * @returns Disposables of the registered commands.
  */
@@ -62,6 +69,14 @@ export function registerSessionsCommands(service: SessionsService): vscode.Dispo
         return true
       })
     ),
+    vscode.commands.registerCommand(COMMAND_IDS.newWindow, (arg?: unknown) =>
+      guarded(async () => {
+        const target = await resolveTarget(arg, service, "Add a window to tmux session")
+        if (!target) return false
+        await service.newWindow(target.session, target.sessionId)
+        return true
+      })
+    ),
     vscode.commands.registerCommand(COMMAND_IDS.delete, (arg?: unknown) =>
       guarded(async () => {
         const target = await resolveTarget(arg, service, "Kill tmux session")
@@ -73,6 +88,40 @@ export function registerSessionsCommands(service: SessionsService): vscode.Dispo
         )
         if (answer !== "Kill") return false
         await service.kill(target.session, target.sessionId)
+        return true
+      })
+    ),
+    vscode.commands.registerCommand(COMMAND_IDS.killWindow, (arg?: unknown) =>
+      guarded(async () => {
+        const target = toTarget(arg)
+        if (target?.windowIndex === undefined) return false
+        const answer = await vscode.window.showWarningMessage(
+          `Kill tmux window ${target.session}:${target.windowIndex}?`,
+          { modal: true },
+          "Kill"
+        )
+        if (answer !== "Kill") return false
+        await service.killWindow(target.session, target.windowIndex, target.sessionId)
+        // Its view session would fall back to another window, so close the window's terminal too.
+        findWindowTerminal(target.session, target.windowIndex, target.sessionId)?.dispose()
+        return true
+      })
+    ),
+    vscode.commands.registerCommand(COMMAND_IDS.rename, (arg?: unknown) =>
+      guarded(async () => {
+        const target = toTarget(arg)
+        if (!target) return false
+        const isWindow = target.windowIndex !== undefined
+        const current = toRowName(arg) ?? ""
+        const input = await vscode.window.showInputBox({
+          prompt: isWindow ? "New tmux window name" : "New tmux session name",
+          value: current,
+          validateInput: isWindow ? validateWindowName : validateSessionName
+        })
+        const name = input?.trim()
+        if (name === undefined || name === current) return false
+        if (target.windowIndex === undefined) await service.renameSession(target.session, name, target.sessionId)
+        else await service.renameWindow(target.session, target.windowIndex, name, target.sessionId)
         return true
       })
     )

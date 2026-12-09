@@ -54,4 +54,19 @@ describe("tmux sessions (isolated socket)", () => {
     await service.kill("ga")
     await service.kill("gb")
   })
+  it("hides view sessions and kills them with their session", async () => {
+    await run(["new-session", "-d", "-s", "base", "-n", "one"])
+    await run(["new-window", "-d", "-t", "=base", "-n", "two"])
+    const base = (await service.list()).sessions.find(s => s.name === "base")
+    if (!base) throw new Error("no base session")
+    // Detached here, so destroy-unattached is left out: it would end the view at once.
+    await run(["new-session", "-d", "-t", base.id, ";", "set-option", "@tmux-integrated-view", base.id])
+    const groupOf = async () =>
+      (await run(["list-sessions", "-F", "#{session_group}"])).split("\n").filter(g => g === "base")
+    expect(await groupOf()).toHaveLength(2)
+    expect(await names()).toContain("base")
+    expect((await names()).filter(n => n.startsWith("base"))).toEqual(["base"])
+    await service.kill("base")
+    expect(await groupOf()).toEqual([])
+  })
 })

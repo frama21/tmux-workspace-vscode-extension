@@ -7,8 +7,14 @@
       "icon": "$(add)"
     },
     {
+      "command": "tmuxIntegrated.newWindow",
+      "title": "New Window",
+      "category": "tmux",
+      "icon": "$(add)"
+    },
+    {
       "command": "tmuxIntegrated.attach",
-      "title": "Attach",
+      "title": "Open",
       "category": "tmux",
       "icon": "$(play)"
     },
@@ -17,6 +23,30 @@
       "title": "Kill Session",
       "category": "tmux",
       "icon": "$(trash)"
+    },
+    {
+      "command": "tmuxIntegrated.killWindow",
+      "title": "Kill Window",
+      "category": "tmux",
+      "icon": "$(trash)"
+    },
+    {
+      "command": "tmuxIntegrated.rename",
+      "title": "Rename\u2026",
+      "category": "tmux",
+      "icon": "$(edit)"
     }
-  ]
+  ],
+  "menus": {
+    "commandPalette": [
+      {
+        "command": "tmuxIntegrated.killWindow",
+        "when": "false"
+      },
+      {
+        "command": "tmuxIntegrated.rename",
+        "when": "false"
+      }
+    ]
+  }
 }

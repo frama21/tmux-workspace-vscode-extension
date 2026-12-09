@@ -3,17 +3,24 @@ import type { TmuxPane, TmuxSession, TmuxWindow } from "../types"
 
 /**
  * Parses `list-panes -a -F LIST_FORMAT` output into sessions > windows > panes, keeping tmux order.
+ * Hidden per-window view sessions are not listed; an attached one marks the window it shows as attached.
  * @param stdout - Raw output of `tmux list-panes`.
  * @returns Sessions with their windows and panes.
  */
 export function parseListPanes(stdout: string): TmuxSession[] {
   const sessions = new Map<
     string,
-    { session: TmuxSession; windows: TmuxWindow[]; panes: Map<number, TmuxPane[]> }
+    {
+      name: string
+      attached: boolean
+      serverPid: number
+      windows: Map<number, { name: string; panes: TmuxPane[] }>
+    }
   >()
+  const viewed = new Set<string>()
   for (const line of stdout.split("\n")) {
     const fields = line.split(FIELD_SEPARATOR)
-    if (fields.length !== 9) continue
+    if (fields.length !== 11) continue
     const [
       name = "",
       id = "",
@@ -23,26 +30,35 @@ export function parseListPanes(stdout: string): TmuxSession[] {
       windowName = "",
       paneId = "",
       panePid = "",
-      command = ""
+      command = "",
+      viewOf = "",
+      windowActive = ""
     ] = fields
-    let entry = sessions.get(id)
-    if (!entry) {
-      const windows: TmuxWindow[] = []
-      entry = {
-        session: { id, name, attached: attached !== "0", serverPid: Number(serverPid), windows },
-        windows,
-        panes: new Map()
-      }
-      sessions.set(id, entry)
+    if (viewOf !== "") {
+      if (attached !== "0" && windowActive === "1") viewed.add(`${viewOf}:${windowIndex}`)
+      continue
+    }
+    let session = sessions.get(id)
+    if (!session) {
+      session = { name, attached: attached !== "0", serverPid: Number(serverPid), windows: new Map() }
+      sessions.set(id, session)
     }
     const index = Number(windowIndex)
-    let panes = entry.panes.get(index)
-    if (!panes) {
-      panes = []
-      entry.panes.set(index, panes)
-      entry.windows.push({ index, name: windowName, panes })
+    let window = session.windows.get(index)
+    if (!window) {
+      window = { name: windowName, panes: [] }
+      session.windows.set(index, window)
     }
-    panes.push({ id: paneId, pid: Number(panePid), command })
+    window.panes.push({ id: paneId, pid: Number(panePid), command })
   }
-  return [...sessions.values()].map(e => e.session)
+  return [...sessions].map(([id, s]) => {
+    const windows: TmuxWindow[] = [...s.windows].map(([index, w]) => ({
+      index,
+      name: w.name,
+      attached: viewed.has(`${id}:${index}`),
+      panes: w.panes
+    }))
+    const allViewed = windows.length > 0 && windows.every(w => w.attached)
+    return { id, name: s.name, attached: s.attached || allViewed, serverPid: s.serverPid, windows }
+  })
 }

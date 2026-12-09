@@ -13,7 +13,7 @@ const snap = (raw: string): SessionsSnapshot => ({
       name: "dev",
       attached: false,
       serverPid: 1,
-      windows: [{ index: 2, name: "w", panes: [{ id: "%5", pid: 9, command: "sh" }] }]
+      windows: [{ index: 2, name: "w", attached: false, panes: [{ id: "%5", pid: 9, command: "sh" }] }]
     }
   ]
 })
@@ -21,8 +21,11 @@ const list = vi.fn<SessionsService["list"]>()
 const service: SessionsService = {
   list,
   create: vi.fn<SessionsService["create"]>(),
+  newWindow: vi.fn<SessionsService["newWindow"]>(),
   kill: vi.fn<SessionsService["kill"]>(),
-  select: vi.fn<SessionsService["select"]>()
+  killWindow: vi.fn<SessionsService["killWindow"]>(),
+  renameSession: vi.fn<SessionsService["renameSession"]>(),
+  renameWindow: vi.fn<SessionsService["renameWindow"]>()
 }
 
 beforeEach(() => {
@@ -101,39 +104,49 @@ describe("SessionTreeView data", () => {
     )
     expect(v.getChildren()).toHaveLength(1)
   })
-  it("builds window and pane targets with ids", async () => {
+  it("shows a one-window session as a single row", async () => {
     const v = new SessionTreeView(service)
     await v.refresh()
     const [s] = v.getChildren()
     if (!s) throw new Error("no session")
-    expect(v.getTreeItem(s).id).toBe("$1")
-    expect(v.getTreeItem(s).contextValue).toBe("session")
-    const [w] = v.getChildren(s)
-    if (!w) throw new Error("no window")
-    expect(w.target).toEqual({ session: "dev", sessionId: "$1", windowIndex: 2 })
-    expect(v.getTreeItem(w).id).toBe("$1:2")
-    const [p] = v.getChildren(w)
-    if (!p) throw new Error("no pane")
-    expect(p.target).toEqual({ session: "dev", sessionId: "$1", windowIndex: 2, paneId: "%5" })
-    expect(v.getTreeItem(p).command).toBeUndefined()
+    expect(s.target).toEqual({ session: "dev", sessionId: "$1" })
+    const item = v.getTreeItem(s)
+    expect(item).toMatchObject({ id: "$1", label: "dev", description: "pid 9 · sh", contextValue: "session" })
+    expect(item.collapsibleState).toBe(vscode.TreeItemCollapsibleState.None)
+    expect(item.command).toBeUndefined()
+    expect(v.getChildren(s)).toEqual([])
   })
-  it("gives a pane shared by two grouped sessions distinct item ids", async () => {
+  it("groups the windows of a session that has several", async () => {
     const pane = { id: "%0", pid: 1, command: "sh" }
-    const mk = (id: string, name: string) => ({
-      id,
-      name,
+    const session = {
+      id: "$0",
+      name: "server",
       attached: false,
-      serverPid: 1,
-      windows: [{ index: 0, name: "w", panes: [pane] }]
-    })
-    list.mockResolvedValue({ raw: "g", sessions: [mk("$0", "a"), mk("$1", "b")] })
+      serverPid: 7,
+      windows: [
+        { index: 0, name: "bash", attached: false, panes: [pane] },
+        { index: 1, name: "bash", attached: false, panes: [pane, pane] }
+      ]
+    }
+    list.mockResolvedValue({ raw: "g", sessions: [session] })
     const v = new SessionTreeView(service)
     await v.refresh()
-    const ids = v.getChildren().map(s => {
-      const w = v.getChildren(s)[0]
-      const p = w && v.getChildren(w)[0]
-      return p && v.getTreeItem(p).id
+    const [s] = v.getChildren()
+    if (!s) throw new Error("no session")
+    expect(v.getTreeItem(s)).toMatchObject({
+      label: "server",
+      description: "pid 7",
+      collapsibleState: vscode.TreeItemCollapsibleState.Expanded
     })
-    expect(ids).toEqual(["$0:0/%0", "$1:0/%0"])
+    const windows = v.getChildren(s)
+    expect(windows.map(w => w.target)).toEqual([
+      { session: "server", sessionId: "$0", windowIndex: 0 },
+      { session: "server", sessionId: "$0", windowIndex: 1 }
+    ])
+    expect(windows.map(w => v.getTreeItem(w))).toMatchObject([
+      { id: "$0:0", label: "bash", description: "pid 1 · sh", contextValue: "window" },
+      { id: "$0:1", label: "bash", description: "2 panes", contextValue: "window" }
+    ])
+    expect(windows.flatMap(w => v.getChildren(w))).toEqual([])
   })
 })

@@ -1,12 +1,12 @@
 import { TmuxCommandError } from "../api"
-import { LIST_FORMAT, NO_SERVER_PATTERNS } from "../constants"
+import { FIELD_SEPARATOR, LIST_FORMAT, NO_SERVER_PATTERNS, VIEW_OPTION } from "../constants"
 import { parseListPanes } from "../helpers"
 import type { SessionsService, TmuxRunner } from "../types"
 
 /**
  * Creates the sessions service on top of a tmux runner.
  * @param run - Runner that executes tmux commands.
- * @returns Service that lists, creates, selects and kills sessions.
+ * @returns Service that lists, creates, renames and kills sessions and windows.
  */
 export function createSessionsService(run: TmuxRunner): SessionsService {
   return {
@@ -23,13 +23,32 @@ export function createSessionsService(run: TmuxRunner): SessionsService {
     async create(name) {
       await run(["new-session", "-d", "-s", name])
     },
-    async kill(name, sessionId) {
-      await run(["kill-session", "-t", sessionId ?? `=${name}`])
+    async newWindow(name, sessionId) {
+      await run(["new-window", "-d", "-t", `${sessionId ?? `=${name}`}:`])
     },
-    async select(target) {
-      if (target.windowIndex !== undefined)
-        await run(["select-window", "-t", `${target.sessionId ?? `=${target.session}`}:${target.windowIndex}`])
-      if (target.paneId !== undefined) await run(["select-pane", "-t", target.paneId])
+    async killWindow(name, windowIndex, sessionId) {
+      await run(["kill-window", "-t", `${sessionId ?? `=${name}`}:${windowIndex}`])
+    },
+    async renameSession(name, newName, sessionId) {
+      await run(["rename-session", "-t", sessionId ?? `=${name}`, newName])
+    },
+    async renameWindow(name, windowIndex, newName, sessionId) {
+      await run(["rename-window", "-t", `${sessionId ?? `=${name}`}:${windowIndex}`, newName])
+    },
+    async kill(name, sessionId) {
+      const rows = (
+        await run([
+          "list-sessions",
+          "-F",
+          ["#{session_id}", "#{session_name}", `#{${VIEW_OPTION}}`].join(FIELD_SEPARATOR)
+        ])
+      )
+        .split("\n")
+        .map(line => line.split(FIELD_SEPARATOR))
+      const id = sessionId ?? rows.find(([, n, viewOf]) => n === name && viewOf === "")?.[0]
+      for (const [viewId, , viewOf] of rows)
+        if (id !== undefined && viewId !== undefined && viewOf === id) await run(["kill-session", "-t", viewId])
+      await run(["kill-session", "-t", sessionId ?? `=${name}`])
     }
   }
 }

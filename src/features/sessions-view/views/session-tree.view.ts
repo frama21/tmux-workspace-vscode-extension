@@ -2,12 +2,12 @@ import * as vscode from "vscode"
 import { TmuxNotFoundError } from "@/features/sessions"
 import type { SessionsService, SessionsSnapshot, TmuxSession, TmuxWindow } from "@/features/sessions"
 import { POLL_INTERVAL_MS, TMUX_MISSING_CONTEXT_KEY } from "../constants"
-import { nodeAccessibilityLabel, paneDescription, sessionDescription, windowLabel } from "../helpers"
+import { nodeAccessibilityLabel, sessionDescription, windowRowDescription } from "../helpers"
 import type { SessionTreeNode } from "../types"
 
 const emptySnapshot: SessionsSnapshot = { raw: "", sessions: [] }
 
-/** Sidebar tree of tmux sessions, windows and panes; polls only while visible. */
+/** Sidebar tree: a row per session, grouping its windows when it has more than one; polls only while visible. */
 export class SessionTreeView implements vscode.TreeDataProvider<SessionTreeNode>, vscode.Disposable {
   private readonly emitter = new vscode.EventEmitter<SessionTreeNode | undefined>()
   readonly onDidChangeTreeData = this.emitter.event
@@ -48,37 +48,26 @@ export class SessionTreeView implements vscode.TreeDataProvider<SessionTreeNode>
   }
 
   getChildren(element?: SessionTreeNode): SessionTreeNode[] {
-    const sessions = this.snapshot?.sessions ?? []
-    if (!element)
-      return sessions.map(session => ({
-        kind: "session",
-        session,
-        target: { session: session.name, sessionId: session.id }
-      }))
-    if (element.kind === "session") return windowNodes(element.session)
-    if (element.kind === "window")
-      return element.window.panes.map(pane => ({
-        kind: "pane",
-        pane,
-        target: { ...element.target, paneId: pane.id }
-      }))
-    return []
+    if (element) return element.kind === "session" ? windowNodes(element.session) : []
+    return (this.snapshot?.sessions ?? []).map(session => ({
+      kind: "session",
+      session,
+      target: { session: session.name, sessionId: session.id }
+    }))
   }
 
   getTreeItem(node: SessionTreeNode): vscode.TreeItem {
-    const { Collapsed, None } = vscode.TreeItemCollapsibleState
+    const { Expanded, None } = vscode.TreeItemCollapsibleState
     let item: vscode.TreeItem
     if (node.kind === "session") {
-      item = new vscode.TreeItem(node.session.name, Collapsed)
+      // A one-window session is a single row; it becomes a group once it has more windows.
+      item = new vscode.TreeItem(node.session.name, node.session.windows.length > 1 ? Expanded : None)
       item.id = node.session.id
       item.description = sessionDescription(node.session)
-    } else if (node.kind === "window") {
-      item = new vscode.TreeItem(windowLabel(node.window), Collapsed)
-      item.id = windowItemId(node)
     } else {
-      item = new vscode.TreeItem(node.pane.id, None)
-      item.id = `${windowItemId(node)}/${node.pane.id}`
-      item.description = paneDescription(node.pane)
+      item = new vscode.TreeItem(node.window.name, None)
+      item.id = `${node.target.sessionId ?? node.target.session}:${node.target.windowIndex}`
+      item.description = windowRowDescription(node.window, node.session)
     }
     item.contextValue = node.kind
     item.accessibilityInformation = { label: nodeAccessibilityLabel(node) }
@@ -104,14 +93,12 @@ export class SessionTreeView implements vscode.TreeDataProvider<SessionTreeNode>
   }
 }
 
-function windowItemId(node: SessionTreeNode): string {
-  return `${node.target.sessionId ?? node.target.session}:${node.target.windowIndex}`
-}
-
 function windowNodes(session: TmuxSession): SessionTreeNode[] {
+  if (session.windows.length < 2) return []
   return session.windows.map((window: TmuxWindow) => ({
     kind: "window",
     window,
+    session,
     target: { session: session.name, sessionId: session.id, windowIndex: window.index }
   }))
 }
