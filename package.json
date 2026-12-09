@@ -197,7 +197,7 @@
     "check": "bun tools/manifest.ts --check && bun run typecheck && bun run lint && bun run format:check && bun run test:unit && bun run test:integration",
     "vscode:prepublish": "bun run build",
     "package": "vsce package --no-dependencies",
-    "install:local": "code --install-extension tmux-workspace-1.0.0.vsix --force"
+    "install:local": "bun tools/dev-install.ts"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
