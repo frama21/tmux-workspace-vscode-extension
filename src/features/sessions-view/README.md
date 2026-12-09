@@ -2,7 +2,10 @@
 
 ## Purpose
 
-Sidebar TreeView of tmux sessions > windows > panes (view id `tmuxIntegrated.sessions`).
+Sidebar TreeView with one row per tmux session (view id `tmuxIntegrated.sessions`). A session with one window
+is a single row described by its pane (`pid · command`); with more windows it becomes an expanded group of window
+rows. A window row describes its only pane or says `N panes`. `● attached` sits on the window a terminal shows,
+or on the session when it has its own client or all its windows are open. Session rows carry ▶ open, ✎ rename, `+` new window and 🗑; window rows ▶, ✎ and 🗑 (kill window).
 
 - Polls `list()` every 3 s only while the view is visible; a tick is skipped while the previous one is pending.
 - A failed poll keeps the last good tree; `TmuxNotFoundError` empties it and sets context `tmuxIntegrated.tmuxMissing`.

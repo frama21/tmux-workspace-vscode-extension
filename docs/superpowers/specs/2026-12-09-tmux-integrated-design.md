@@ -15,8 +15,10 @@ Features requested:
 
 Decisions confirmed with the user:
 
-- PIDs: each session row shows the name and the **server PID**. It expands to windows, and each window to
-  panes, each showing its **pane PID**.
+- PIDs: a one-window session row shows the **pane PID** and command of that window; a session with more
+  windows shows the **server PID** and groups its windows, each showing its pane PID and command, or `N panes`
+  (details in the tooltip). Pane rows were dropped
+  on 2026-12-09 (user decision, see "Tree layout").
 - UI: **native TreeView**. No React and no webview. Theming, keyboard navigation and screen-reader support
   (WCAG 2.2) come from VS Code.
 - ▶ and "Attach" are the **same action**. If a VS Code terminal is already attached to that session,
@@ -123,14 +125,22 @@ the `sessions` command IDs, so the view itself has no hard code dependency on at
 - **tmux calls.** Every call goes through `execFile` with an args array, never a shell, so session names cannot
   inject commands. Targets use exact match `-t =<name>`.
   - List: `tmux list-panes -a -F '<format>'`. The format joins `session_name`, `session_id`,
-    `session_attached`, `pid` (server), `window_index`, `window_name`, `pane_id`, `pane_pid` and
-    `pane_current_command` with a separator. Lines with the wrong field count are skipped, not thrown.
-  - Create: `new-session -d -s <name>`. Delete: `kill-session -t =<name>`, after a **modal confirm**.
-  - Attach terminal: `createTerminal({ name: "tmux: <name>", shellPath: "tmux", shellArgs: ["attach-session", "-t", "=<name>"] })`.
-- **Window and pane rows** (decided by the user):
-  - ▶ on a window or pane attaches the session (or focuses its existing terminal), then jumps there. The jump
-    uses `select-window -t =<s>:<win>`, plus `select-pane -t <pane_id>` for a pane.
-  - Delete exists only on sessions.
+    `session_attached`, `pid` (server), `window_index`, `window_name`, `pane_id`, `pane_pid`,
+    `pane_current_command`, the session option `@tmux-integrated-view` and `window_active` with a separator.
+    Lines with the wrong field count are skipped, not thrown. View sessions are hidden; an attached one marks the
+    window it currently shows as attached.
+  - Create: `new-session -d -s <name>`. Delete: after a **modal confirm**, `kill-session` on every view session
+    of the session (found with `list-sessions`), then on the session itself.
+  - Open a window: one VS Code terminal per tmux window, named `tmux: <session>:<index>`, running
+    `tmux new-session -t <id> ; set-option @tmux-integrated-view <id> ; set-option destroy-unattached on ;
+    select-window -t :<index>`. This **view session** shares the windows of the real one, so each terminal shows
+    its own window, and tmux destroys it when the terminal closes.
+- **Tree layout** (decided by the user, 2026-12-09):
+  - One row per session. A session with one window is a single row; `+` on the row runs
+    `new-window -d -t <id>:`, after which the row becomes an expanded group of its windows.
+  - ▶ on a session opens every window, split side by side from the first terminal. ▶ on a window opens or
+    focuses that window's terminal. A live terminal is reused, an exited one replaced.
+  - Delete and new window exist only on sessions. With no argument (palette) the only session is taken without a picker.
   - Clicking a row only selects it, so keyboard and screen-reader navigation do not trigger attach by accident.
 - **Which tmux server (my call).**
   - The extension always uses the **default server**. tmux itself honours `TMUX_TMPDIR`, which the extension
@@ -142,7 +152,7 @@ the `sessions` command IDs, so the view itself has no hard code dependency on at
       already exists**, and with `TMUX` unset. If the dir is missing, tmux silently falls back to the real
       `/tmp/tmux-<uid>` server (verified).
 - **Finding the existing terminal (my call).**
-  - Look it up in `vscode.window.terminals` by the name `tmux: <session>`, instead of keeping an in-memory map.
+  - Look it up in `vscode.window.terminals` by the name `tmux: <session>:<index>`, instead of keeping an in-memory map.
     This also catches terminals that VS Code restores after a window reload.
   - The `+` profile is a deliberate exception: it always opens a new client, because a profile provider cannot
     return an existing terminal.
@@ -151,10 +161,15 @@ the `sessions` command IDs, so the view itself has no hard code dependency on at
   **tmux not installed** shows a welcome view saying tmux was not found. Both use `viewsWelcome` with a
   context key.
 - **Tree items.**
-  - Session: label = name, description = `pid <server>` plus `● attached` when clients > 0.
-    `contextValue=session`. Inline actions: ▶ attach and 🗑 delete.
-  - Window: `<index>: <name>`.
-  - Pane: label = `<pane_id>`, description = `pid <pane_pid> · <command>`.
+  - Session: label = name, description = `pid <server>` plus `● attached` when the session has its own client or
+    every window is attached. A window row shows `● attached` only while its session is not marked.
+    `contextValue=session`. With one window the description is that window's instead and the row has no children.
+    Inline actions: ▶ open, ✎ rename, `+` new window and 🗑 delete.
+  - Window: label = `<name>`, description = `pid <pane_pid> · <command>` or `N panes`. Inline actions: ▶ open,
+    ✎ rename and 🗑 kill window (modal confirm; its terminal is closed too).
+  - Rename (✎ or the context menu) runs `rename-session` or `rename-window`. Window terminals are found by their
+    tmux arguments (session id and index), so a renamed session keeps its open terminals; a terminal whose
+    arguments are unknown is matched by name.
   - Every item sets `accessibilityInformation` and a tooltip. View title actions: `+` create and ⟳ refresh.
 - **`+` dropdown.** A profile titled "tmux". Picking it opens a QuickPick listing the existing sessions plus
   "New session…" (InputBox with validation). It returns a `TerminalProfile` that attaches with
