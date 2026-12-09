@@ -7,8 +7,5 @@ export const COMMAND_IDS = {
   rename: "tmuxWorkspace.rename"
 } as const
 
-/** Terminal icon files, relative to the extension root. */
-export const TERMINAL_ICON = {
-  light: "resources/terminal-light.svg",
-  dark: "resources/terminal-dark.svg"
-} as const
+/** Product icon (`contributes.icons`, `resources/logo.woff`) shown on tmux terminals. */
+export const TERMINAL_ICON_ID = "tmux-workspace-logo"

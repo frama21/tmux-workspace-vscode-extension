@@ -13,8 +13,8 @@ as a set of split terminals and keeps running when VS Code closes.
 - **Create and add.** `+` in the view title creates a session; `+` on a session row adds a window.
 - **Rename.** ✎ on a row, or right-click → Rename…, renames the session or window. Open terminals stay attached.
 - **Kill.** 🗑 on a session kills the session; 🗑 on a window kills that window and closes its terminal.
-- **Terminal profile.** Pick `tmux` from the terminal panel's `+` dropdown to attach to a session or start a new
-  one.
+- **Terminal profile.** Pick `tmux Workspace` from the terminal panel's `+` dropdown to attach to a session or start a new
+  one. Every tmux terminal, including VS Code's built-in `tmux` profile, shows the extension logo.
 
 Windows are shown through small hidden helper sessions (grouped with yours), so each terminal can show a different
 window. They disappear when their terminal closes and never appear in the list.

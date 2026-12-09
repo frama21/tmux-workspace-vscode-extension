@@ -70,21 +70,22 @@ describe("attachSession", () => {
     await attachSession({ session: "dev" }, service)
     const calls = vi.mocked(vscode.window.createTerminal).mock.calls.map(([o]) => o)
     expect(calls).toHaveLength(2)
-    expect(calls[0]).toEqual({ name: "tmux: dev:0", shellPath: "tmux", shellArgs: viewSessionArgs("$3", 0) })
+    const iconPath = new vscode.ThemeIcon("tmux-workspace-logo")
+    expect(calls[0]).toEqual({
+      name: "tmux: dev:0",
+      shellPath: "tmux",
+      shellArgs: viewSessionArgs("$3", 0),
+      iconPath
+    })
     const first = vi.mocked(vscode.window.createTerminal).mock.results[0]?.value
     expect(calls[1]).toEqual({
       name: "tmux: dev:1",
       shellPath: "tmux",
       shellArgs: viewSessionArgs("$3", 1),
+      iconPath,
       location: { parentTerminal: first }
     })
     expect(first.show).toHaveBeenCalled()
-  })
-  it("gives every terminal it opens the icon", async () => {
-    const iconPath = { light: "l", dark: "d" } as never
-    await attachSession({ session: "dev" }, service, iconPath)
-    const calls = vi.mocked(vscode.window.createTerminal).mock.calls.map(([o]) => o)
-    expect(calls).toEqual([expect.objectContaining({ iconPath }), expect.objectContaining({ iconPath })])
   })
   it("opens only the target window", async () => {
     await attachSession({ session: "dev", sessionId: "$3", windowIndex: 1 }, service)

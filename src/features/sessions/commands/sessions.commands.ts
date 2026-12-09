@@ -46,13 +46,9 @@ async function guarded(action: () => Promise<boolean>): Promise<void> {
 /**
  * Registers the create, attach, new-window, rename, delete and kill-window commands and returns their disposables.
  * @param service - Sessions service used to talk to tmux.
- * @param iconPath - Icon of the terminals it opens.
  * @returns Disposables of the registered commands.
  */
-export function registerSessionsCommands(
-  service: SessionsService,
-  iconPath?: vscode.IconPath
-): vscode.Disposable[] {
+export function registerSessionsCommands(service: SessionsService): vscode.Disposable[] {
   return [
     vscode.commands.registerCommand(COMMAND_IDS.create, () =>
       guarded(async () => {
@@ -69,7 +65,7 @@ export function registerSessionsCommands(
       guarded(async () => {
         const target = await resolveTarget(arg, service, "Attach to tmux session")
         if (!target) return false
-        await attachSession(target, service, iconPath)
+        await attachSession(target, service)
         return true
       })
     ),

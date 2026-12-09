@@ -14,6 +14,10 @@ export class EventEmitter<T> {
   }
 }
 
+export class ThemeIcon {
+  constructor(public id: string) {}
+}
+
 export class TerminalProfile {
   constructor(public options: { name: string; shellPath?: string; shellArgs?: string[]; iconPath?: unknown }) {}
 }

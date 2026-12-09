@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
-  <title>tmux</title>
-  <!-- Derived from the tmux logo by Jason Long (ISC); see resources/TMUX-LOGO-LICENSE. -->
-  <path fill="#424242" fill-rule="evenodd" d="M4.5,3 H11.25 V14.25 H2 V5.5 A2.5,2.5 0 0 1 4.5,3 Z"/>
-  <path fill="#424242" fill-rule="evenodd" d="M12.75,3 H19.5 A2.5,2.5 0 0 1 22,5.5 V7.9 H12.75 V3 Z"/>
-  <path fill="#424242" fill-rule="evenodd" d="M12.75,9.4 H22 V14.25 H12.75 V9.4 Z"/>
-  <path fill="#1BB91F" fill-rule="evenodd" d="M2,15.5 H22 V18.5 A2.5,2.5 0 0 1 19.5,21 H4.5 A2.5,2.5 0 0 1 2,18.5 V15.5 Z M4.25,17.5 H6.25 V19 H4.25 V17.5 Z M7.75,17.5 H12.25 V19 H7.75 V17.5 Z M13.75,17.5 H15.75 V19 H13.75 V17.5 Z"/>
-</svg>

@@ -3,7 +3,7 @@ import {
   TmuxNotFoundError,
   createSessionsService,
   createTmuxRunner,
-  terminalIconPath,
+  TERMINAL_ICON_ID,
   terminalName,
   validateSessionName
 } from "@/features/sessions"
@@ -22,13 +22,9 @@ async function pickName(service: SessionsService): Promise<string | undefined> {
 /**
  * Asks which session to open and returns a profile that attaches to it (always a new client).
  * @param service - Sessions service used to talk to tmux.
- * @param iconPath - Icon of the terminal.
  * @returns Profile that attaches to the chosen session, or undefined when cancelled.
  */
-export async function resolveTmuxProfile(
-  service: SessionsService,
-  iconPath?: vscode.IconPath
-): Promise<vscode.TerminalProfile | undefined> {
+export async function resolveTmuxProfile(service: SessionsService): Promise<vscode.TerminalProfile | undefined> {
   try {
     const picked = await pickName(service)
     if (picked === undefined) return undefined
@@ -37,7 +33,7 @@ export async function resolveTmuxProfile(
       name: terminalName(name),
       shellPath: "tmux",
       shellArgs: ["new-session", "-A", "-s", name],
-      ...(iconPath && { iconPath })
+      iconPath: new vscode.ThemeIcon(TERMINAL_ICON_ID)
     })
   } catch (error) {
     if (!(error instanceof TmuxNotFoundError)) throw error
@@ -52,10 +48,9 @@ export async function resolveTmuxProfile(
  */
 export function activate(context: vscode.ExtensionContext): void {
   const service = createSessionsService(createTmuxRunner())
-  const iconPath = terminalIconPath(context.extensionUri)
   context.subscriptions.push(
     vscode.window.registerTerminalProfileProvider(PROFILE_ID, {
-      provideTerminalProfile: () => resolveTmuxProfile(service, iconPath)
+      provideTerminalProfile: () => resolveTmuxProfile(service)
     })
   )
 }

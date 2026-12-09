@@ -3,12 +3,23 @@
     "profiles": [
       {
         "id": "tmuxWorkspace.profile",
-        "title": "tmux",
-        "icon": {
-          "light": "resources/terminal-light.svg",
-          "dark": "resources/terminal-dark.svg"
-        }
+        "title": "tmux Workspace",
+        "icon": "tmux-workspace-logo"
       }
     ]
+  },
+  "configurationDefaults": {
+    "terminal.integrated.profiles.linux": {
+      "tmux": {
+        "path": "tmux",
+        "icon": "tmux-workspace-logo"
+      }
+    },
+    "terminal.integrated.profiles.osx": {
+      "tmux": {
+        "path": "tmux",
+        "icon": "tmux-workspace-logo"
+      }
+    }
   }
 }

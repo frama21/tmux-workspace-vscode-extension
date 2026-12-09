@@ -27,8 +27,8 @@ beforeEach(() => {
 describe("resolveTmuxProfile", () => {
   it("opens an existing session", async () => {
     vi.mocked(vscode.window.showQuickPick).mockResolvedValue("dev")
-    const iconPath = { light: "l", dark: "d" } as never
-    const profile = await resolveTmuxProfile(service, iconPath)
+    const iconPath = new vscode.ThemeIcon("tmux-workspace-logo")
+    const profile = await resolveTmuxProfile(service)
     expect(vi.mocked(vscode.window.showQuickPick).mock.calls[0]?.[0]).toEqual(["dev", "ops", NEW_SESSION_LABEL])
     expect(profile).toMatchObject({
       options: { name: "tmux: dev", shellPath: "tmux", shellArgs: ["new-session", "-A", "-s", "dev"], iconPath }
