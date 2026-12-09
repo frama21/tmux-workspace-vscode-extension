@@ -19,6 +19,16 @@ describe("sessions service", () => {
     await createSessionsService(run).kill("dev")
     expect(calls).toEqual([["kill-session", "-t", "=dev"]])
   })
+  it("kill uses the session id when known", async () => {
+    const { calls, run } = recorder()
+    await createSessionsService(run).kill("$0", "$7")
+    expect(calls).toEqual([["kill-session", "-t", "$7"]])
+  })
+  it("select-window uses the session id when known", async () => {
+    const { calls, run } = recorder()
+    await createSessionsService(run).select({ session: "s", sessionId: "$2", windowIndex: 1 })
+    expect(calls).toEqual([["select-window", "-t", "$2:1"]])
+  })
   it.each(["error connecting to /tmp/x (No such file or directory)", "no server running on /tmp/x"])(
     "list treats %j as empty",
     async stderr => {

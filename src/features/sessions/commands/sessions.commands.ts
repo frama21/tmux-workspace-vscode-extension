@@ -43,7 +43,7 @@ export function registerSessionsCommands(service: SessionsService): vscode.Dispo
           validateInput: validateSessionName
         })
         if (name === undefined) return false
-        await service.create(name)
+        await service.create(name.trim())
         return true
       })
     ),
@@ -65,7 +65,7 @@ export function registerSessionsCommands(service: SessionsService): vscode.Dispo
           "Kill"
         )
         if (answer !== "Kill") return false
-        await service.kill(target.session)
+        await service.kill(target.session, target.sessionId)
         return true
       })
     )

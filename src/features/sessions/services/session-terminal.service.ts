@@ -13,6 +13,10 @@ export async function attachSession(target: TmuxTarget, service: SessionsService
   }
   existing?.dispose()
   vscode.window
-    .createTerminal({ name, shellPath: "tmux", shellArgs: ["attach-session", "-t", `=${target.session}`] })
+    .createTerminal({
+      name,
+      shellPath: "tmux",
+      shellArgs: ["attach-session", "-t", target.sessionId ?? `=${target.session}`]
+    })
     .show()
 }

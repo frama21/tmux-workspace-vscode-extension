@@ -21,8 +21,9 @@ async function pickName(service: SessionsService): Promise<string | undefined> {
 /** Asks which session to open and returns a profile that attaches to it (always a new client). */
 export async function resolveTmuxProfile(service: SessionsService): Promise<vscode.TerminalProfile | undefined> {
   try {
-    const name = await pickName(service)
-    if (name === undefined) return undefined
+    const picked = await pickName(service)
+    if (picked === undefined) return undefined
+    const name = picked.trim()
     return new vscode.TerminalProfile({
       name: terminalName(name),
       shellPath: "tmux",

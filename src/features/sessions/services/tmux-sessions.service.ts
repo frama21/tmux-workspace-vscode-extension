@@ -19,12 +19,12 @@ export function createSessionsService(run: TmuxRunner): SessionsService {
     async create(name) {
       await run(["new-session", "-d", "-s", name])
     },
-    async kill(name) {
-      await run(["kill-session", "-t", `=${name}`])
+    async kill(name, sessionId) {
+      await run(["kill-session", "-t", sessionId ?? `=${name}`])
     },
     async select(target) {
       if (target.windowIndex !== undefined)
-        await run(["select-window", "-t", `=${target.session}:${target.windowIndex}`])
+        await run(["select-window", "-t", `${target.sessionId ?? `=${target.session}`}:${target.windowIndex}`])
       if (target.paneId !== undefined) await run(["select-pane", "-t", target.paneId])
     }
   }

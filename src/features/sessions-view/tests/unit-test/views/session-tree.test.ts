@@ -110,11 +110,30 @@ describe("SessionTreeView data", () => {
     expect(v.getTreeItem(s).contextValue).toBe("session")
     const [w] = v.getChildren(s)
     if (!w) throw new Error("no window")
-    expect(w.target).toEqual({ session: "dev", windowIndex: 2 })
+    expect(w.target).toEqual({ session: "dev", sessionId: "$1", windowIndex: 2 })
     expect(v.getTreeItem(w).id).toBe("$1:2")
     const [p] = v.getChildren(w)
     if (!p) throw new Error("no pane")
-    expect(p.target).toEqual({ session: "dev", windowIndex: 2, paneId: "%5" })
+    expect(p.target).toEqual({ session: "dev", sessionId: "$1", windowIndex: 2, paneId: "%5" })
     expect(v.getTreeItem(p).command).toBeUndefined()
+  })
+  it("gives a pane shared by two grouped sessions distinct item ids", async () => {
+    const pane = { id: "%0", pid: 1, command: "sh" }
+    const mk = (id: string, name: string) => ({
+      id,
+      name,
+      attached: false,
+      serverPid: 1,
+      windows: [{ index: 0, name: "w", panes: [pane] }]
+    })
+    list.mockResolvedValue({ raw: "g", sessions: [mk("$0", "a"), mk("$1", "b")] })
+    const v = new SessionTreeView(service)
+    await v.refresh()
+    const ids = v.getChildren().map(s => {
+      const w = v.getChildren(s)[0]
+      const p = w && v.getChildren(w)[0]
+      return p && v.getTreeItem(p).id
+    })
+    expect(ids).toEqual(["$0:0/%0", "$1:0/%0"])
   })
 })

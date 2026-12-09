@@ -14,6 +14,7 @@ Lists, creates, kills and attaches to tmux sessions. Talks to tmux only through 
 - `tmuxIntegrated.attach`
 - `tmuxIntegrated.delete`
 
-(Contributed in package.json by the manifest task.)
+Owns the `tmuxIntegrated.create`, `.attach` and `.delete` command contributions (title, category, icon). The
+view container, view, `viewsWelcome` and menus that surface them belong to sessions-view.
 
 Required by sessions-view and terminal-profile.

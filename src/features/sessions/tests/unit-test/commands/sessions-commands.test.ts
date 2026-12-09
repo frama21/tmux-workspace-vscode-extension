@@ -41,8 +41,8 @@ describe("delete command", () => {
   })
   it("kills and fires change event on confirm", async () => {
     vi.mocked(vscode.window.showWarningMessage).mockResolvedValue("Kill")
-    await handler(COMMAND_IDS.delete)({ target: { session: "dev" } })
-    expect(service.kill).toHaveBeenCalledWith("dev")
+    await handler(COMMAND_IDS.delete)({ target: { session: "dev", sessionId: "$4" } })
+    expect(service.kill).toHaveBeenCalledWith("dev", "$4")
     expect(fired).toHaveBeenCalled()
   })
   it("shows the error message on failure", async () => {

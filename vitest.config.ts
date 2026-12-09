@@ -7,7 +7,6 @@ const alias = {
 
 export default defineConfig({
   test: {
-    passWithNoTests: true,
     projects: [
       {
         resolve: {

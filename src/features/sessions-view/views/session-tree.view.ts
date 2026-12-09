@@ -46,7 +46,12 @@ export class SessionTreeView implements vscode.TreeDataProvider<SessionTreeNode>
 
   getChildren(element?: SessionTreeNode): SessionTreeNode[] {
     const sessions = this.snapshot?.sessions ?? []
-    if (!element) return sessions.map(session => ({ kind: "session", session, target: { session: session.name } }))
+    if (!element)
+      return sessions.map(session => ({
+        kind: "session",
+        session,
+        target: { session: session.name, sessionId: session.id }
+      }))
     if (element.kind === "session") return windowNodes(element.session)
     if (element.kind === "window")
       return element.window.panes.map(pane => ({
@@ -66,11 +71,10 @@ export class SessionTreeView implements vscode.TreeDataProvider<SessionTreeNode>
       item.description = sessionDescription(node.session)
     } else if (node.kind === "window") {
       item = new vscode.TreeItem(windowLabel(node.window), Collapsed)
-      const sessionId = this.snapshot?.sessions.find(s => s.name === node.target.session)?.id
-      item.id = `${sessionId ?? node.target.session}:${node.window.index}`
+      item.id = windowItemId(node)
     } else {
       item = new vscode.TreeItem(node.pane.id, None)
-      item.id = node.pane.id
+      item.id = `${windowItemId(node)}/${node.pane.id}`
       item.description = paneDescription(node.pane)
     }
     item.contextValue = node.kind
@@ -97,10 +101,14 @@ export class SessionTreeView implements vscode.TreeDataProvider<SessionTreeNode>
   }
 }
 
+function windowItemId(node: SessionTreeNode): string {
+  return `${node.target.sessionId ?? node.target.session}:${node.target.windowIndex}`
+}
+
 function windowNodes(session: TmuxSession): SessionTreeNode[] {
   return session.windows.map((window: TmuxWindow) => ({
     kind: "window",
     window,
-    target: { session: session.name, windowIndex: window.index }
+    target: { session: session.name, sessionId: session.id, windowIndex: window.index }
   }))
 }

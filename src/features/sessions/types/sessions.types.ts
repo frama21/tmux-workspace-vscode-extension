@@ -20,6 +20,8 @@ export interface TmuxSession {
 
 export interface TmuxTarget {
   readonly session: string
+  /** tmux session id (e.g. `$3`); preferred over the name when known. */
+  readonly sessionId?: string
   readonly windowIndex?: number
   readonly paneId?: string
 }
@@ -38,6 +40,6 @@ export interface TmuxRunnerOptions {
 export interface SessionsService {
   list(): Promise<SessionsSnapshot>
   create(name: string): Promise<void>
-  kill(name: string): Promise<void>
+  kill(name: string, sessionId?: string): Promise<void>
   select(target: TmuxTarget): Promise<void>
 }
