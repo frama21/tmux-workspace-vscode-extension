@@ -15,7 +15,10 @@ const UPPER_SNAKE = /^[A-Z][A-Z0-9_]*$/
 
 const pathOf = context => (context.filename ?? context.physicalFilename).replaceAll("\\", "/")
 const folderKind = file => {
-  const dirs = file.split("/").slice(0, -1)
+  const parts = file.split("/")
+  // Only segments after the last src/ count; ancestors of the repo must not be classified.
+  const dirs = parts.slice(parts.lastIndexOf("src") + 1, -1)
+  if (!parts.includes("src")) return undefined
   for (let i = dirs.length - 1; i >= 0; i--) if (dirs[i] in SUFFIX_BY_FOLDER) return dirs[i]
   return undefined
 }

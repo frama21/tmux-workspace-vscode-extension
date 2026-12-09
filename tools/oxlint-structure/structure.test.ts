@@ -2,10 +2,12 @@ import { spawnSync } from "node:child_process"
 import { describe, expect, it } from "vitest"
 
 const DIR = "tools/oxlint-structure/fixtures"
-const lint = (file: string) =>
-  spawnSync("npx", ["oxlint", "-c", `${DIR}/structure.oxlintrc.json`, `${DIR}/src/features/demo/${file}`], {
+const lintPath = (path: string) =>
+  spawnSync("npx", ["oxlint", "-c", `${DIR}/structure.oxlintrc.json`, path], {
     encoding: "utf8"
   })
+
+const lint = (file: string) => lintPath(`${DIR}/src/features/demo/${file}`)
 
 const cases: [string, string][] = [
   ["helpers/bad.helpers.ts", "types-in-types"],
@@ -29,6 +31,12 @@ describe("structure lint plugin", () => {
 
   it("ok.helpers.ts reports nothing", () => {
     const r = lint("helpers/ok.helpers.ts")
+    expect(r.stdout + r.stderr).not.toContain("structure(")
+    expect(r.status).toBe(0)
+  })
+
+  it("ignores kind-named ancestors above src/", () => {
+    const r = lintPath(`${DIR}/helpers/src/app/root.ts`)
     expect(r.stdout + r.stderr).not.toContain("structure(")
     expect(r.status).toBe(0)
   })
