@@ -23,6 +23,6 @@ npm-debug.log*
 Thumbs.db
 
 # AI tooling (local only)
-.claude/
+.claude
 .superpowers/
 graphify-out
