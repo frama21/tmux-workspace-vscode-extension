@@ -71,7 +71,9 @@ const folderKind = (file: string): Folder | undefined => {
 }
 const baseName = (file: string): string => file.split("/").at(-1) ?? ""
 const fileSuffix = (file: string): string | undefined => {
-  const parts = baseName(file).split(".")
+  const parts = baseName(file)
+    .replace(/\.d\.ts$/, ".ts")
+    .split(".")
   return parts.length >= 3 ? parts.at(-2) : undefined
 }
 const isTypeOnly = (node: ImportDeclaration): boolean =>

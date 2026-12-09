@@ -1,5 +1,5 @@
 import * as vscode from "vscode"
-import { FEATURES } from "./constants"
+import { features } from "virtual:features"
 import { loadFeatures } from "./services"
 
 /**
@@ -9,7 +9,7 @@ import { loadFeatures } from "./services"
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   const log = vscode.window.createOutputChannel("tmux-integrated", { log: true })
   context.subscriptions.push(log)
-  await loadFeatures(FEATURES, context, log)
+  await loadFeatures(features, context, log)
 }
 
 /** Extension exit; disposables are cleaned up through context.subscriptions. */
