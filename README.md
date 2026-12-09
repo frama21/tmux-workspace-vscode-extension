@@ -11,9 +11,9 @@ Manage tmux sessions from the VS Code sidebar. Remote/workspace extension, no ru
 ## Install
 
 ```sh
-npm install
-npm run package        # builds tmux-integrated-0.1.0.vsix
-npm run install:local  # code --install-extension ... --force
+bun install
+bun run package        # builds tmux-integrated-0.1.0.vsix
+bun run install:local  # code --install-extension ... --force
 ```
 
 ## Scripts
@@ -22,5 +22,5 @@ npm run install:local  # code --install-extension ... --force
 | ----------------- | -------------------------------------------------------------------------------------------- |
 | `build` / `watch` | bundle `dist/extension.js`                                                                   |
 | `check`           | typecheck, lint, format check, unit + integration tests                                      |
-| `test:e2e`        | VS Code E2E (`xvfb-run -a npm run test:e2e` on headless Linux); uses an isolated tmux server |
+| `test:e2e`        | VS Code E2E (`xvfb-run -a bun run test:e2e` on headless Linux); uses an isolated tmux server |
 | `package`         | build the `.vsix`                                                                            |

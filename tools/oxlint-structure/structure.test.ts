@@ -1,9 +1,12 @@
 import { spawnSync } from "node:child_process"
+import { fileURLToPath } from "node:url"
 import { describe, expect, it } from "vitest"
 
+const ROOT = fileURLToPath(new URL("../..", import.meta.url))
 const DIR = "tools/oxlint-structure/fixtures"
 const lintPath = (path: string) =>
-  spawnSync("npx", ["oxlint", "-c", `${DIR}/structure.oxlintrc.json`, path], {
+  spawnSync("node_modules/.bin/oxlint", ["-c", `${DIR}/structure.oxlintrc.json`, path], {
+    cwd: ROOT,
     encoding: "utf8"
   })
 

@@ -105,6 +105,7 @@
       ]
     }
   },
+  "packageManager": "bun@1.4.5",
   "scripts": {
     "build": "node esbuild.mjs",
     "watch": "node esbuild.mjs --watch",
@@ -115,8 +116,8 @@
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:e2e": "node esbuild.mjs --e2e && vscode-test",
-    "test": "npm run test:unit && npm run test:integration && npm run test:e2e",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test:unit && npm run test:integration",
+    "test": "bun run test:unit && bun run test:integration && bun run test:e2e",
+    "check": "bun run typecheck && bun run lint && bun run format:check && bun run test:unit && bun run test:integration",
     "package": "vsce package --no-dependencies --skip-license --allow-missing-repository",
     "install:local": "code --install-extension tmux-integrated-0.1.0.vsix --force"
   },

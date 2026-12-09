@@ -247,10 +247,10 @@ is not a git repo yet, so no commit happens unless the user runs `git init`.
 
 ## Verification
 
-1. `npm run check` passes: typecheck, lint with 0 warnings, format, unit and integration tests.
-   `npm run test:e2e` passes under `xvfb-run`.
-2. For each structure rule, a temporary violation file makes `npm run lint` fail.
-3. `npm run package` produces a `.vsix` under 100 KB, with `dist/extension.js` under 50 KB.
+1. `bun run check` passes: typecheck, lint with 0 warnings, format, unit and integration tests.
+   `bun run test:e2e` passes under `xvfb-run`.
+2. For each structure rule, a temporary violation file makes `bun run lint` fail.
+3. `bun run package` produces a `.vsix` under 100 KB, with `dist/extension.js` under 50 KB.
    Then run `code --install-extension`.
 4. Manual check on **remote (this server) and local VS Code**:
    - Reload the window while the sidebar is hidden. "Show Running Extensions" must not list tmux-integrated.

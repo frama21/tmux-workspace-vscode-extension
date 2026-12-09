@@ -132,7 +132,7 @@ user's decisions and the reasons for them.
 
 - [ ] **Step 1:** Run `git init` and write `.gitignore` (`node_modules`, `dist`, `out`, `.vscode-test`, `*.vsix`).
   Then run
-  `npm i -D typescript@7.0.2 oxlint@1.97.0 prettier@3.10.2 vitest@5.1.2 esbuild@0.28.2 @types/vscode@1.146.0 @types/node@24 @vscode/vsce@4.1.1 @vscode/test-cli@0.0.15 @vscode/test-electron@3.1.0`.
+  `bun add -d typescript@7.0.2 oxlint@1.97.0 prettier@3.10.2 vitest@5.1.2 esbuild@0.28.2 @types/vscode@1.146.0 @types/node@24 @vscode/vsce@4.1.1 @vscode/test-cli@0.0.15 @vscode/test-electron@3.1.0`.
   Write the config files listed above with the Global Constraints values. Notes:
   - `.oxlintrc.json` has `plugins: ["typescript","import","jsdoc","unicorn","oxc","vitest"]`,
     `categories: {correctness: "error", suspicious: "warn"}` and `jsPlugins: ["./tools/oxlint-structure/index.mjs"]`.
@@ -141,7 +141,7 @@ user's decisions and the reasons for them.
   - `ignorePatterns` contains `tools/oxlint-structure/fixtures/**`.
   - `.vscodeignore` excludes everything except `dist/extension.js`, `package.json`, `README.md` and `resources/`.
 - [ ] **Step 2: Write the failing test** in `structure.test.ts`.
-  - The test runs `npx oxlint -c .oxlintrc.json --ignore-pattern '!**' <fixture>` (no ignore) on each fixture.
+  - The test runs `node_modules/.bin/oxlint -c .oxlintrc.json --ignore-pattern '!**' <fixture>` (no ignore) on each fixture.
   - It asserts that the output contains the expected rule ID.
 
   | Fixture (under `fixtures/src/features/demo/`) | Must report |
@@ -160,7 +160,7 @@ user's decisions and the reasons for them.
 
   Also add a negative case: `helpers/ok.helpers.ts`, which uses
   `import type { Uri } from "vscode"` and has a documented export, must report nothing.
-- [ ] **Step 3:** Run `npx vitest run --project unit tools`. Expected: FAIL. The rules do not exist yet.
+- [ ] **Step 3:** Run `bunx vitest run --project unit tools`. Expected: FAIL. The rules do not exist yet.
 - [ ] **Step 4: Implement `tools/oxlint-structure/index.mjs`.**
   - It is an ESM default export `{ meta: { name: "structure" }, rules: {...} }`. oxlint requires `.mjs`
     (verified).
@@ -170,9 +170,9 @@ user's decisions and the reasons for them.
     `@/features/<name>`.
   - `require-export-jsdoc` checks that the text just before an `ExportNamedDeclaration` that holds a function or
     class ends with `*/`. Use `context.sourceCode`.
-- [ ] **Step 5:** Run `npx vitest run --project unit tools`. Expected: PASS. Also run `npm run lint`. Expected:
+- [ ] **Step 5:** Run `bunx vitest run --project unit tools`. Expected: PASS. Also run `bun run lint`. Expected:
   0 problems, because the fixtures are ignored.
-- [ ] **Step 6:** Copy the approved spec into the repo if it is missing. Then run `npm run format` and commit:
+- [ ] **Step 6:** Copy the approved spec into the repo if it is missing. Then run `bun run format` and commit:
   `chore: scaffold tooling and structure lint rules`.
 
 ### Task 2: `sessions` core — parse, validate, run tmux, service
@@ -247,12 +247,12 @@ createSessionsService(run: TmuxRunner): SessionsService
     - stderr `no server running on /tmp/x` → `[]`;
     - `TmuxNotFoundError` rejects `list()`;
     - `select({session:"s",windowIndex:1,paneId:"%3"})` → exactly the two calls, in order.
-- [ ] **Step 2:** Run `npm run test:unit`. Expected: FAIL (modules missing).
+- [ ] **Step 2:** Run `bun run test:unit`. Expected: FAIL (modules missing).
 - [ ] **Step 3:** Implement the types, constants, helpers, api and service with the signatures above.
   - The `api` sets `{ timeout: TMUX_TIMEOUT_MS }` on `execFile`.
   - `code === "ENOENT"` → `TmuxNotFoundError`.
   - A non-zero exit → `TmuxCommandError(stderr)`.
-- [ ] **Step 4:** Run `npm run test:unit`. Expected: PASS.
+- [ ] **Step 4:** Run `bun run test:unit`. Expected: PASS.
 - [ ] **Step 5: Write the integration test.** Use `createTmuxRunner({socketName:"tmux-integrated-test"})`, and
   run `kill-server` in `afterAll`, ignoring errors.
   - Before any server exists, `list()` returns `[]`.
@@ -261,9 +261,9 @@ createSessionsService(run: TmuxRunner): SessionsService
   - `create("dev")` again rejects with `TmuxCommandError` (duplicate).
   - `kill("dev")` leaves `dev2` and `my sess` present.
   - `kill("my sess")` works.
-- [ ] **Step 6:** Run `npm run test:integration`. Expected: PASS. Then run `tmux list-sessions` and confirm the
+- [ ] **Step 6:** Run `bun run test:integration`. Expected: PASS. Then run `tmux list-sessions` and confirm the
   user's real sessions are unchanged.
-- [ ] **Step 7:** Run `npm run check`. Expected: green. Commit: `feat(sessions): tmux client, parser and service`.
+- [ ] **Step 7:** Run `bun run check`. Expected: green. Commit: `feat(sessions): tmux client, parser and service`.
 
 ### Task 3: `sessions` — terminal attach, commands, feature entry
 
@@ -331,13 +331,13 @@ activate(context: vscode.ExtensionContext): void       // registers commands; pu
     - a target with `windowIndex:1` → `service.select` called before the terminal lookup.
   - Delete command with the user answering `undefined` (cancel) → `kill` not called.
   - Delete command with `"Kill"` → `kill("dev")`, and the change event fired.
-- [ ] **Step 3:** Run `npm run test:unit`. Expected: FAIL.
+- [ ] **Step 3:** Run `bun run test:unit`. Expected: FAIL.
 - [ ] **Step 4:** Implement the files with the signatures above. Write `README.md` with:
   - purpose;
   - public API;
   - contributed command IDs;
   - "required by sessions-view and terminal-profile".
-- [ ] **Step 5:** Run `npm run test:unit`. Expected: PASS. Then run `npm run check`. Expected: green.
+- [ ] **Step 5:** Run `bun run test:unit`. Expected: PASS. Then run `bun run check`. Expected: green.
 - [ ] **Step 6:** Commit: `feat(sessions): attach terminal and session commands`.
 
 ### Task 4: `app` loader, manifest, build
@@ -370,15 +370,15 @@ loadFeatures(features: readonly Feature[], context: vscode.ExtensionContext, log
   - Given features `[A throws, B ok]`, `loadFeatures` resolves.
   - B's activate was still called.
   - `log.error` was called once, with a message containing A's id.
-- [ ] **Step 2:** Run `npm run test:unit`. Expected: FAIL.
+- [ ] **Step 2:** Run `bun run test:unit`. Expected: FAIL.
 - [ ] **Step 3:** Implement the loader. It runs each feature activate in its own `try/catch`, sequentially.
   Implement `extension.ts` and `esbuild.mjs`:
   - entry `src/app/extension.ts`, `bundle`, `minify`, `format:"cjs"`, `platform:"node"`, `target:"node22"`;
   - `external:["vscode"]`, `outfile:"dist/extension.js"`;
   - `--watch` support.
-- [ ] **Step 4:** Run `npm run test:unit && npm run build`. Expected: PASS, and `dist/extension.js` exists.
+- [ ] **Step 4:** Run `bun run test:unit && bun run build`. Expected: PASS, and `dist/extension.js` exists.
   `wc -c dist/extension.js` < 51200.
-- [ ] **Step 5:** Run `npm run check`. Commit: `feat(app): feature loader and extension entry`.
+- [ ] **Step 5:** Run `bun run check`. Commit: `feat(app): feature loader and extension entry`.
 
 ### Task 5: `sessions-view` — sidebar TreeView
 
@@ -452,9 +452,9 @@ class SessionTreeView implements vscode.TreeDataProvider<SessionTreeNode>, vscod
     - `TmuxNotFoundError` → `executeCommand("setContext","tmuxIntegrated.tmuxMissing",true)`;
     - `getChildren(sessionNode)` → window nodes whose `target` is `{session, windowIndex}`, and pane nodes whose
       target also has `paneId`.
-- [ ] **Step 2:** Run `npm run test:unit`. Expected: FAIL.
+- [ ] **Step 2:** Run `bun run test:unit`. Expected: FAIL.
 - [ ] **Step 3:** Implement, add the feature to `FEATURES`, and add the manifest contributions.
-- [ ] **Step 4:** Run `npm run test:unit`. Expected: PASS. Then run `npm run check && npm run build`.
+- [ ] **Step 4:** Run `bun run test:unit`. Expected: PASS. Then run `bun run check && bun run build`.
 - [ ] **Step 5:** Commit: `feat(sessions-view): sidebar tree with polling while visible`.
 
 ### Task 6: `terminal-profile` — `+` dropdown entry
@@ -491,10 +491,10 @@ resolveTmuxProfile(service: SessionsService): Promise<vscode.TerminalProfile | u
   - Pick new, then type `"x y"` → `-s "x y"`.
   - Cancel the QuickPick → `undefined`.
   - `list` rejects with `TmuxNotFoundError` → error shown and `undefined`.
-- [ ] **Step 2:** Run `npm run test:unit`. Expected: FAIL.
+- [ ] **Step 2:** Run `bun run test:unit`. Expected: FAIL.
 - [ ] **Step 3:** Implement. `activate` registers `window.registerTerminalProfileProvider(PROFILE_ID, …)`. Add the
   feature to `FEATURES`.
-- [ ] **Step 4:** Run `npm run test:unit`. Expected: PASS. Then run `npm run check && npm run build`.
+- [ ] **Step 4:** Run `bun run test:unit`. Expected: PASS. Then run `bun run check && bun run build`.
 - [ ] **Step 5:** Commit: `feat(terminal-profile): tmux entry in terminal + dropdown`.
 
 ### Task 7: E2E, packaging, budgets
@@ -528,15 +528,15 @@ resolveTmuxProfile(service: SessionsService): Promise<vscode.TerminalProfile | u
     - `tmuxIntegrated.attach` with `{target:{session:"e2e"}}` twice → exactly one terminal named `tmux: e2e`;
     - stub `showWarningMessage` to return `"Kill"`, then run delete → the session is gone.
   - **Profile:** `getExtension(...).packageJSON.contributes.terminal.profiles[0].id === "tmuxIntegrated.profile"`.
-- [ ] **Step 3:** Run `xvfb-run -a npm run test:e2e`. Expected: all pass. If `xvfb-run` is missing, stop and ask
+- [ ] **Step 3:** Run `xvfb-run -a bun run test:e2e`. Expected: all pass. If `xvfb-run` is missing, stop and ask
   the user to run `sudo apt install xvfb`. Do not install it yourself.
-- [ ] **Step 4:** Run `npm run package`. Expected: `tmux-integrated-0.1.0.vsix` < 102400 bytes (`ls -l`), and
+- [ ] **Step 4:** Run `bun run package`. Expected: `tmux-integrated-0.1.0.vsix` < 102400 bytes (`ls -l`), and
   `unzip -l` lists only `dist/extension.js`, `package.json`, `README.md`, `resources/` and the manifest files.
-- [ ] **Step 5:** Run `npm run install:local`, then the manual checks from the spec's Verification §4 on this
+- [ ] **Step 5:** Run `bun run install:local`, then the manual checks from the spec's Verification §4 on this
   remote. Activation must be < 20 ms in "Developer: Show Running Extensions". Report the results to the user,
   and ask them to repeat on local VS Code.
 - [ ] **Step 6: Isolation check.**
-  1. Temporarily remove `sessions-view` from `FEATURES` and run `npm run build`.
+  1. Temporarily remove `sessions-view` from `FEATURES` and run `bun run build`.
   2. Reload, open the `+` dropdown and pick tmux. It still works, and nothing shows in the error log.
   3. Restore the entry.
-- [ ] **Step 7:** Run `npm run check`. Commit: `test: e2e suite, packaging and README`.
+- [ ] **Step 7:** Run `bun run check`. Commit: `test: e2e suite, packaging and README`.
