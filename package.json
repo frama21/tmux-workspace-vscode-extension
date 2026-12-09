@@ -16,6 +16,12 @@
   "contributes": {
     "commands": [
       {
+        "command": "tmuxIntegrated.refresh",
+        "title": "Refresh",
+        "category": "tmux",
+        "icon": "$(refresh)"
+      },
+      {
         "command": "tmuxIntegrated.create",
         "title": "Create tmux Session",
         "category": "tmux",
@@ -32,12 +38,6 @@
         "title": "Kill Session",
         "category": "tmux",
         "icon": "$(trash)"
-      },
-      {
-        "command": "tmuxIntegrated.refresh",
-        "title": "Refresh",
-        "category": "tmux",
-        "icon": "$(refresh)"
       }
     ],
     "viewsContainers": {
@@ -109,6 +109,7 @@
   "scripts": {
     "build": "bun esbuild.ts",
     "watch": "bun esbuild.ts --watch",
+    "manifest": "bun tools/manifest.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --max-warnings 0",
     "format": "prettier --write .",
@@ -117,7 +118,7 @@
     "test:integration": "vitest run --project integration",
     "test:e2e": "bun esbuild.ts && bun esbuild.ts --e2e && vscode-test",
     "test": "bun run test:unit && bun run test:integration && bun run test:e2e",
-    "check": "bun run typecheck && bun run lint && bun run format:check && bun run test:unit && bun run test:integration",
+    "check": "bun tools/manifest.ts --check && bun run typecheck && bun run lint && bun run format:check && bun run test:unit && bun run test:integration",
     "vscode:prepublish": "bun run build",
     "package": "vsce package --no-dependencies --skip-license --allow-missing-repository",
     "install:local": "code --install-extension tmux-integrated-0.1.0.vsix --force"

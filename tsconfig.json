@@ -16,5 +16,5 @@
     "noEmit": true,
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", "tools/oxlint-structure/*.ts", "esbuild.ts", "vitest.config.ts"]
+  "include": ["src", "tools/*.ts", "tools/oxlint-structure/*.ts", "esbuild.ts", "vitest.config.ts"]
 }

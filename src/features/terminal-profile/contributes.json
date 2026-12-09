@@ -1,0 +1,11 @@
+{
+  "terminal": {
+    "profiles": [
+      {
+        "id": "tmuxIntegrated.profile",
+        "title": "tmux",
+        "icon": "terminal-tmux"
+      }
+    ]
+  }
+}

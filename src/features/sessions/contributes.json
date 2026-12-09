@@ -1,0 +1,22 @@
+{
+  "commands": [
+    {
+      "command": "tmuxIntegrated.create",
+      "title": "Create tmux Session",
+      "category": "tmux",
+      "icon": "$(add)"
+    },
+    {
+      "command": "tmuxIntegrated.attach",
+      "title": "Attach",
+      "category": "tmux",
+      "icon": "$(play)"
+    },
+    {
+      "command": "tmuxIntegrated.delete",
+      "title": "Kill Session",
+      "category": "tmux",
+      "icon": "$(trash)"
+    }
+  ]
+}
