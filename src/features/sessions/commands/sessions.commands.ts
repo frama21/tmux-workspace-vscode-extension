@@ -1,0 +1,67 @@
+import * as vscode from "vscode"
+import { COMMAND_IDS } from "../constants"
+import { toTarget, validateSessionName } from "../helpers"
+import { attachSession, notifySessionsChanged } from "../services"
+import type { SessionsService, TmuxTarget } from "../types"
+
+async function pickSession(service: SessionsService, placeHolder: string): Promise<string | undefined> {
+  const { sessions } = await service.list()
+  return vscode.window.showQuickPick(
+    sessions.map(s => s.name),
+    { placeHolder }
+  )
+}
+
+async function resolveTarget(
+  arg: unknown,
+  service: SessionsService,
+  placeHolder: string
+): Promise<TmuxTarget | undefined> {
+  const target = toTarget(arg)
+  if (target) return target
+  const session = await pickSession(service, placeHolder)
+  return session === undefined ? undefined : { session }
+}
+
+async function guarded(action: () => Promise<void>): Promise<void> {
+  try {
+    await action()
+    notifySessionsChanged()
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error)
+    void vscode.window.showErrorMessage(message)
+  }
+}
+
+/** Registers the create, attach and delete commands and returns their disposables. */
+export function registerSessionsCommands(service: SessionsService): vscode.Disposable[] {
+  return [
+    vscode.commands.registerCommand(COMMAND_IDS.create, () =>
+      guarded(async () => {
+        const name = await vscode.window.showInputBox({
+          prompt: "New tmux session name",
+          validateInput: validateSessionName
+        })
+        if (name !== undefined) await service.create(name)
+      })
+    ),
+    vscode.commands.registerCommand(COMMAND_IDS.attach, (arg?: unknown) =>
+      guarded(async () => {
+        const target = await resolveTarget(arg, service, "Attach to tmux session")
+        if (target) await attachSession(target, service)
+      })
+    ),
+    vscode.commands.registerCommand(COMMAND_IDS.delete, (arg?: unknown) =>
+      guarded(async () => {
+        const target = await resolveTarget(arg, service, "Kill tmux session")
+        if (!target) return
+        const answer = await vscode.window.showWarningMessage(
+          `Kill tmux session "${target.session}"?`,
+          { modal: true },
+          "Kill"
+        )
+        if (answer === "Kill") await service.kill(target.session)
+      })
+    )
+  ]
+}

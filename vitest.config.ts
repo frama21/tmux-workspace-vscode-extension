@@ -19,7 +19,9 @@ export default defineConfig({
         }
       },
       {
-        resolve: { alias },
+        resolve: {
+          alias: { ...alias, vscode: fileURLToPath(new URL("./src/test/global-mocks/vscode.ts", import.meta.url)) }
+        },
         test: {
           name: "integration",
           include: ["src/**/tests/integration-test/**/*.test.ts"]
