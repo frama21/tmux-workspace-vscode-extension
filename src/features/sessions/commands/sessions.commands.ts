@@ -23,7 +23,10 @@ async function resolveTarget(
   return session === undefined ? undefined : { session }
 }
 
-/** The action returns true when it did work; only then are listeners notified. */
+/**
+ * The action returns true when it did work; only then are listeners notified.
+ * @param action - Work to run; errors are shown to the user.
+ */
 async function guarded(action: () => Promise<boolean>): Promise<void> {
   try {
     if (await action()) notifySessionsChanged()
@@ -33,7 +36,11 @@ async function guarded(action: () => Promise<boolean>): Promise<void> {
   }
 }
 
-/** Registers the create, attach and delete commands and returns their disposables. */
+/**
+ * Registers the create, attach and delete commands and returns their disposables.
+ * @param service - Sessions service used to talk to tmux.
+ * @returns Disposables of the registered commands.
+ */
 export function registerSessionsCommands(service: SessionsService): vscode.Disposable[] {
   return [
     vscode.commands.registerCommand(COMMAND_IDS.create, () =>

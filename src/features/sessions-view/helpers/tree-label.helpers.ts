@@ -1,22 +1,38 @@
 import type { TmuxPane, TmuxSession, TmuxWindow } from "@/features/sessions"
 import type { SessionTreeNode } from "../types"
 
-/** "pid 4121" or "pid 4121 · ● attached". */
+/**
+ * "pid 4121" or "pid 4121 · ● attached".
+ * @param s - Session to describe.
+ * @returns Description text for the session row.
+ */
 export function sessionDescription(s: TmuxSession): string {
   return `pid ${s.serverPid}${s.attached ? " · ● attached" : ""}`
 }
 
-/** "0: nvim". */
+/**
+ * "0: nvim".
+ * @param w - Window to label.
+ * @returns Label text for the window row.
+ */
 export function windowLabel(w: TmuxWindow): string {
   return `${w.index}: ${w.name}`
 }
 
-/** "pid 4133 · nvim". */
+/**
+ * "pid 4133 · nvim".
+ * @param p - Pane to describe.
+ * @returns Description text for the pane row.
+ */
 export function paneDescription(p: TmuxPane): string {
   return `pid ${p.pid} · ${p.command}`
 }
 
-/** Screen-reader text for a tree node. */
+/**
+ * Screen-reader text for a tree node.
+ * @param node - Tree node to describe.
+ * @returns Accessible label for the node.
+ */
 export function nodeAccessibilityLabel(node: SessionTreeNode): string {
   switch (node.kind) {
     case "session":

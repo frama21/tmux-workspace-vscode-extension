@@ -1,11 +1,51 @@
 {
   "plugins": ["typescript", "import", "jsdoc", "unicorn", "oxc", "vitest"],
   "jsPlugins": ["./tools/oxlint-structure/index.ts"],
-  "categories": { "correctness": "error", "suspicious": "warn" },
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  },
   "rules": {
     "import/no-cycle": "error",
-    "max-lines": ["error", { "max": 300 }],
-    "max-lines-per-function": ["error", { "max": 100 }]
+    "max-lines": [
+      "error",
+      {
+        "max": 300
+      }
+    ],
+    "max-lines-per-function": [
+      "error",
+      {
+        "max": 100
+      }
+    ],
+    "jsdoc/check-access": "error",
+    "jsdoc/check-property-names": "error",
+    "jsdoc/check-tag-names": "error",
+    "jsdoc/empty-tags": "error",
+    "jsdoc/implements-on-classes": "error",
+    "jsdoc/no-defaults": "error",
+    "jsdoc/no-bad-blocks": "error",
+    "jsdoc/no-blank-blocks": "error",
+    "jsdoc/require-asterisk-prefix": "error",
+    "jsdoc/require-hyphen-before-param-description": "error",
+    "jsdoc/require-param": "error",
+    "jsdoc/require-param-description": "error",
+    "jsdoc/require-param-name": "error",
+    "jsdoc/require-property": "error",
+    "jsdoc/require-property-description": "error",
+    "jsdoc/require-property-name": "error",
+    "jsdoc/require-returns": "error",
+    "jsdoc/require-returns-description": "error",
+    "jsdoc/require-template-description": "error",
+    "jsdoc/require-throws-description": "error",
+    "jsdoc/require-yields": "error",
+    "jsdoc/require-yields-description": "error",
+    "jsdoc/require-param-type": "off",
+    "jsdoc/require-property-type": "off",
+    "jsdoc/require-returns-type": "off",
+    "jsdoc/require-throws-type": "off",
+    "jsdoc/require-yields-type": "off"
   },
   "overrides": [
     {

@@ -35,7 +35,10 @@ export class SessionTreeView implements vscode.TreeDataProvider<SessionTreeNode>
     }
   }
 
-  /** Starts polling when visible, stops when hidden. */
+  /**
+   * Starts polling when visible, stops when hidden.
+   * @param visible - Whether the view is currently visible.
+   */
   setVisible(visible: boolean): void {
     clearInterval(this.timer)
     this.timer = undefined

@@ -3,7 +3,11 @@ import { LIST_FORMAT, NO_SERVER_PATTERNS } from "../constants"
 import { parseListPanes } from "../helpers"
 import type { SessionsService, TmuxRunner } from "../types"
 
-/** Creates the sessions service on top of a tmux runner. */
+/**
+ * Creates the sessions service on top of a tmux runner.
+ * @param run - Runner that executes tmux commands.
+ * @returns Service that lists, creates, selects and kills sessions.
+ */
 export function createSessionsService(run: TmuxRunner): SessionsService {
   return {
     async list() {

@@ -1,7 +1,11 @@
 import { FIELD_SEPARATOR } from "../constants"
 import type { TmuxPane, TmuxSession, TmuxWindow } from "../types"
 
-/** Parses `list-panes -a -F LIST_FORMAT` output into sessions > windows > panes, keeping tmux order. */
+/**
+ * Parses `list-panes -a -F LIST_FORMAT` output into sessions > windows > panes, keeping tmux order.
+ * @param stdout - Raw output of `tmux list-panes`.
+ * @returns Sessions with their windows and panes.
+ */
 export function parseListPanes(stdout: string): TmuxSession[] {
   const sessions = new Map<string, { session: TmuxSession; windows: Map<number, TmuxPane[]> }>()
   for (const line of stdout.split("\n")) {

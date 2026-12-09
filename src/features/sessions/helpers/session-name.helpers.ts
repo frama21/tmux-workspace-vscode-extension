@@ -1,4 +1,8 @@
-/** Returns an error message when the tmux session name is invalid, otherwise undefined. */
+/**
+ * Returns an error message when the tmux session name is invalid, otherwise undefined.
+ * @param input - Name typed by the user.
+ * @returns Error message, or undefined when the name is valid.
+ */
 export function validateSessionName(input: string): string | undefined {
   if (input.trim() === "") return "Session name cannot be empty."
   if (/[:.]/.test(input)) return 'Session name cannot contain ":" or ".".'

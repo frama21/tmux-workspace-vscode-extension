@@ -18,7 +18,11 @@ async function pickName(service: SessionsService): Promise<string | undefined> {
   return vscode.window.showInputBox({ prompt: "New tmux session name", validateInput: validateSessionName })
 }
 
-/** Asks which session to open and returns a profile that attaches to it (always a new client). */
+/**
+ * Asks which session to open and returns a profile that attaches to it (always a new client).
+ * @param service - Sessions service used to talk to tmux.
+ * @returns Profile that attaches to the chosen session, or undefined when cancelled.
+ */
 export async function resolveTmuxProfile(service: SessionsService): Promise<vscode.TerminalProfile | undefined> {
   try {
     const picked = await pickName(service)
@@ -36,7 +40,10 @@ export async function resolveTmuxProfile(service: SessionsService): Promise<vsco
   }
 }
 
-/** Registers the tmux entry of the terminal `+` dropdown. */
+/**
+ * Registers the tmux entry of the terminal `+` dropdown.
+ * @param context - Extension context that owns the disposables.
+ */
 export function activate(context: vscode.ExtensionContext): void {
   const service = createSessionsService(createTmuxRunner())
   context.subscriptions.push(

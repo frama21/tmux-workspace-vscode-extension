@@ -14,7 +14,11 @@ export class TmuxCommandError extends Error {
   }
 }
 
-/** Creates a runner that executes tmux via execFile (no shell), optionally on a named socket. */
+/**
+ * Creates a runner that executes tmux via execFile (no shell), optionally on a named socket.
+ * @param options - Runner options, such as an isolated socket name.
+ * @returns Function that runs one tmux command and resolves with its stdout.
+ */
 export function createTmuxRunner(options: TmuxRunnerOptions = {}): TmuxRunner {
   const prefix = options.socketName ? ["-L", options.socketName] : []
   return args =>
