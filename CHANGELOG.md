@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+- Open Workspace Session: opens the session named after the workspace folder, creating it in that folder first.
+- Hovering a window row previews the last lines of its screen, with a link to open it.
+- Every tmux terminal shows the extension logo, including VS Code's built-in `tmux` profile.
+- Fix: the terminal profile is back in the terminal panel's `+` dropdown, now titled `tmux Workspace`.
+- Fix: terminals VS Code restores after the tmux server restarted (for example after a reboot) no longer show
+  another session or leave an empty hidden one behind.
+
 ## 1.0.0
 
 First release.
