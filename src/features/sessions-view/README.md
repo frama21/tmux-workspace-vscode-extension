@@ -10,6 +10,10 @@ or on the session when it has its own client or all its windows are open. Sessio
 - Polls `list()` every 3 s only while the view is visible; a tick is skipped while the previous one is pending.
 - A failed poll keeps the last good tree; `TmuxNotFoundError` empties it and sets context `tmuxWorkspace.tmuxMissing`.
 - Refreshes immediately on `onDidChangeSessions` and via `tmuxWorkspace.refresh`.
+- Hovering a row that shows one window previews the last 20 lines of its screen (`resolveTreeItem` +
+  `capture`) with an Open link. The link also keeps the hover open while the pointer moves into it: VS Code hides
+  a link-free Markdown hover as soon as the pointer reaches it. VS Code resolves a tooltip once per row refresh, and a refresh closes an open hover: the tree is
+  refreshed only when the sessions change, and the last hovered row is refreshed when another row is hovered.
 - Nodes carry `target` for the sessions commands (attach/delete). Items have no `command`: a click only selects.
 
 ## Public API (`@/features/sessions-view`)
@@ -18,7 +22,7 @@ or on the session when it has its own client or all its windows are open. Sessio
 
 ## Contributions (`contributes.json`)
 
-The `tmuxWorkspace` activity-bar container, the `tmuxWorkspace.sessions` view, its two `viewsWelcome` entries,
+The `tmuxWorkspace` activity-bar container, the `tmuxWorkspace.sessions` view, its `viewsWelcome` entries,
 the `view/title` and `view/item/context` menus, and the `tmuxWorkspace.refresh` command.
 
 ## Dependencies

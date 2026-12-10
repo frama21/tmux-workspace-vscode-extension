@@ -14,6 +14,31 @@ export class EventEmitter<T> {
   }
 }
 
+export class ThemeIcon {
+  constructor(public id: string) {}
+}
+
+export class MarkdownString {
+  value = ""
+  isTrusted?: boolean | { enabledCommands: string[] }
+  appendMarkdown(markdown: string) {
+    this.value += markdown
+    return this
+  }
+  appendText(text: string) {
+    this.value += text
+    return this
+  }
+  appendCodeblock(code: string) {
+    this.value += `\n\`\`\`\n${code}\n\`\`\`\n`
+    return this
+  }
+}
+
+export const workspace = {
+  workspaceFolders: undefined as { name: string; uri: { scheme: string; fsPath: string } }[] | undefined
+}
+
 export class TerminalProfile {
   constructor(public options: { name: string; shellPath?: string; shellArgs?: string[]; iconPath?: unknown }) {}
 }
@@ -28,6 +53,7 @@ export const window = {
   showInputBox: vi.fn<(options?: unknown) => Promise<string | undefined>>(),
   showWarningMessage: vi.fn<(message: string, ...rest: unknown[]) => Promise<string | undefined>>(),
   showErrorMessage: vi.fn<(message: string) => Promise<undefined>>(),
+  showWorkspaceFolderPick: vi.fn<() => Promise<unknown>>(),
   createTreeView: vi.fn<(id: string, options: unknown) => unknown>()
 }
 
@@ -40,7 +66,7 @@ export enum TreeItemCollapsibleState {
 export class TreeItem {
   id?: string
   description?: string
-  tooltip?: string
+  tooltip?: string | MarkdownString
   contextValue?: string
   accessibilityInformation?: { label: string }
   command?: unknown
@@ -60,12 +86,14 @@ export const commands = {
 /** Clears all mock calls and state between tests. */
 export function resetVscodeMock(): void {
   window.terminals = []
+  workspace.workspaceFolders = undefined
   for (const fn of [
     window.createTerminal,
     window.showQuickPick,
     window.showInputBox,
     window.showWarningMessage,
     window.showErrorMessage,
+    window.showWorkspaceFolderPick,
     window.registerTerminalProfileProvider,
     window.createTreeView,
     commands.executeCommand,

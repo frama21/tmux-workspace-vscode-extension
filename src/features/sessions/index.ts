@@ -2,22 +2,22 @@ import type * as vscode from "vscode"
 import { TmuxNotFoundError, createTmuxRunner } from "./api"
 import { registerSessionsCommands } from "./commands"
 import { terminalName, validateSessionName } from "./helpers"
-import { createSessionsService, onDidChangeSessions, terminalIconPath } from "./services"
+import { TERMINAL_ICON_ID } from "./constants"
+import { createSessionsService, onDidChangeSessions } from "./services"
 
 /**
  * Registers the sessions commands on the extension context.
  * @param context - Extension context that owns the disposables.
  */
 function activate(context: vscode.ExtensionContext): void {
-  const service = createSessionsService(createTmuxRunner())
-  context.subscriptions.push(...registerSessionsCommands(service, terminalIconPath(context.extensionUri)))
+  context.subscriptions.push(...registerSessionsCommands(createSessionsService(createTmuxRunner())))
 }
 
 export {
   activate,
   createSessionsService,
   createTmuxRunner,
-  terminalIconPath,
+  TERMINAL_ICON_ID,
   terminalName,
   validateSessionName,
   onDidChangeSessions,

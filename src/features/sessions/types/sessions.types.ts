@@ -29,7 +29,6 @@ export interface TmuxTarget {
 }
 
 export interface SessionsSnapshot {
-  readonly raw: string
   readonly sessions: readonly TmuxSession[]
 }
 
@@ -41,7 +40,8 @@ export interface TmuxRunnerOptions {
 
 export interface SessionsService {
   list(): Promise<SessionsSnapshot>
-  create(name: string): Promise<void>
+  /** Starts a detached session, in `cwd` when given. */
+  create(name: string, cwd?: string): Promise<void>
   /** Adds a window at the next free index without switching the session's current window. */
   newWindow(name: string, sessionId?: string): Promise<void>
   /** Kills the session and the hidden view sessions that show its windows. */
@@ -49,4 +49,6 @@ export interface SessionsService {
   killWindow(name: string, windowIndex: number, sessionId?: string): Promise<void>
   renameSession(name: string, newName: string, sessionId?: string): Promise<void>
   renameWindow(name: string, windowIndex: number, newName: string, sessionId?: string): Promise<void>
+  /** Text currently shown in the window's active pane. */
+  capture(name: string, windowIndex: number, sessionId?: string): Promise<string>
 }

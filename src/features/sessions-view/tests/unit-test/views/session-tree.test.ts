@@ -5,8 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { resetVscodeMock } from "@/test/global-mocks/vscode"
 import { SessionTreeView } from "../../../views"
 
-const snap = (raw: string): SessionsSnapshot => ({
-  raw,
+const snap = (): SessionsSnapshot => ({
   sessions: [
     {
       id: "$1",
@@ -18,6 +17,7 @@ const snap = (raw: string): SessionsSnapshot => ({
   ]
 })
 const list = vi.fn<SessionsService["list"]>()
+const capture = vi.fn<SessionsService["capture"]>()
 const service: SessionsService = {
   list,
   create: vi.fn<SessionsService["create"]>(),
@@ -25,14 +25,15 @@ const service: SessionsService = {
   kill: vi.fn<SessionsService["kill"]>(),
   killWindow: vi.fn<SessionsService["killWindow"]>(),
   renameSession: vi.fn<SessionsService["renameSession"]>(),
-  renameWindow: vi.fn<SessionsService["renameWindow"]>()
+  renameWindow: vi.fn<SessionsService["renameWindow"]>(),
+  capture
 }
 
 beforeEach(() => {
   vi.useFakeTimers()
   resetVscodeMock()
   list.mockReset()
-  list.mockResolvedValue(snap("a"))
+  list.mockResolvedValue(snap())
 })
 afterEach(() => vi.useRealTimers())
 
@@ -64,14 +65,14 @@ describe("SessionTreeView polling", () => {
 })
 
 describe("SessionTreeView data", () => {
-  it("fires only when raw changes", async () => {
+  it("fires only when the sessions change, so an open hover stays open", async () => {
     const v = new SessionTreeView(service)
     const fired = vi.fn<() => void>()
     v.onDidChangeTreeData(fired)
     await v.refresh()
     await v.refresh()
     expect(fired).toHaveBeenCalledTimes(1)
-    list.mockResolvedValue(snap("b"))
+    list.mockResolvedValue({ sessions: [] })
     await v.refresh()
     expect(fired).toHaveBeenCalledTimes(2)
   })
@@ -95,7 +96,7 @@ describe("SessionTreeView data", () => {
     const v = new SessionTreeView(service)
     list.mockRejectedValue(new TmuxNotFoundError())
     await v.refresh()
-    list.mockResolvedValue(snap("a"))
+    list.mockResolvedValue(snap())
     await v.refresh()
     expect(vscode.commands.executeCommand).toHaveBeenLastCalledWith(
       "setContext",
@@ -128,7 +129,7 @@ describe("SessionTreeView data", () => {
         { index: 1, name: "bash", attached: false, panes: [pane, pane] }
       ]
     }
-    list.mockResolvedValue({ raw: "g", sessions: [session] })
+    list.mockResolvedValue({ sessions: [session] })
     const v = new SessionTreeView(service)
     await v.refresh()
     const [s] = v.getChildren()
@@ -148,5 +149,48 @@ describe("SessionTreeView data", () => {
       { id: "$0:1", label: "bash", description: "2 panes", contextValue: "window" }
     ])
     expect(windows.flatMap(w => v.getChildren(w))).toEqual([])
+  })
+})
+
+describe("SessionTreeView hover preview", () => {
+  it("previews the screen of a one-window row on hover", async () => {
+    capture.mockResolvedValue("$ make\nok   \n\n\n")
+    const v = new SessionTreeView(service)
+    await v.refresh()
+    const [s] = v.getChildren()
+    if (!s) throw new Error("no session")
+    const item = v.getTreeItem(s)
+    expect(item.tooltip).toBeUndefined()
+    const resolved = await v.resolveTreeItem(item, s)
+    expect(capture).toHaveBeenCalledWith("dev", 2, "$1")
+    expect(resolved.tooltip).toMatchObject({
+      value: expect.stringContaining("```\n$ make\nok\n```"),
+      isTrusted: { enabledCommands: ["tmuxWorkspace.attach"] }
+    })
+  })
+  it("keeps a plain tooltip when the window cannot be captured", async () => {
+    capture.mockRejectedValue(new Error("can't find window"))
+    const v = new SessionTreeView(service)
+    await v.refresh()
+    const [s] = v.getChildren()
+    if (!s) throw new Error("no session")
+    const resolved = await v.resolveTreeItem(v.getTreeItem(s), s)
+    expect(resolved.tooltip).toMatchObject({ value: expect.stringContaining("dev") })
+    expect(resolved.tooltip).toMatchObject({ value: expect.not.stringContaining("```") })
+  })
+  it("refreshes the previously hovered row once another row is hovered", async () => {
+    capture.mockResolvedValue("screen")
+    const v = new SessionTreeView(service)
+    await v.refresh()
+    const [a] = v.getChildren()
+    if (!a) throw new Error("no session")
+    const b = { ...a }
+    const fired = vi.fn<(node: unknown) => void>()
+    v.onDidChangeTreeData(fired)
+    await v.resolveTreeItem(v.getTreeItem(a), a)
+    await v.resolveTreeItem(v.getTreeItem(a), a)
+    expect(fired).not.toHaveBeenCalled()
+    await v.resolveTreeItem(v.getTreeItem(b), b)
+    expect(fired).toHaveBeenCalledExactlyOnceWith(a)
   })
 })

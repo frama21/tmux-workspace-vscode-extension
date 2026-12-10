@@ -1,6 +1,6 @@
 import * as vscode from "vscode"
-import { TERMINAL_ICON } from "../constants"
-import { viewSessionArgs, windowTerminalName } from "../helpers"
+import { TERMINAL_ICON_ID } from "../constants"
+import { viewSessionArgs, viewSessionCommand, windowTerminalName } from "../helpers"
 import type { SessionsService, TmuxSession, TmuxTarget } from "../types"
 
 /**
@@ -8,20 +8,15 @@ import type { SessionsService, TmuxSession, TmuxTarget } from "../types"
  * session, split side by side. A live terminal is reused; an exited one is replaced.
  * @param target - Session, or window of a session, to show.
  * @param service - Sessions service used to talk to tmux.
- * @param iconPath - Icon of the terminals it opens.
  */
-export async function attachSession(
-  target: TmuxTarget,
-  service: SessionsService,
-  iconPath?: vscode.IconPath
-): Promise<void> {
+export async function attachSession(target: TmuxTarget, service: SessionsService): Promise<void> {
   const { sessions } = await service.list()
   const session = sessions.find(s => (target.sessionId ? s.id === target.sessionId : s.name === target.session))
   const windows = session?.windows.filter(w => target.windowIndex === undefined || w.index === target.windowIndex)
   if (!session || !windows?.length) throw new Error(`tmux target "${target.session}" no longer exists.`)
   let first: vscode.Terminal | undefined
   for (const w of windows) {
-    const terminal = windowTerminal(session, w.index, first, iconPath)
+    const terminal = windowTerminal(session, w.index, first)
     first ??= terminal
   }
   first?.show()
@@ -41,20 +36,19 @@ export function findWindowTerminal(
   sessionId?: string
 ): vscode.Terminal | undefined {
   const name = windowTerminalName(sessionName, windowIndex)
-  const args = sessionId === undefined ? undefined : viewSessionArgs(sessionId, windowIndex).join(" ")
+  const command = sessionId === undefined ? undefined : viewSessionCommand(sessionId, windowIndex)
   return vscode.window.terminals.find(t => {
     const options = t.creationOptions
-    const shellArgs =
-      "shellArgs" in options && Array.isArray(options.shellArgs) ? options.shellArgs.join(" ") : undefined
-    return shellArgs === undefined || args === undefined ? t.name === name : shellArgs === args
+    // The last argument is the view-session command, which does not depend on the server pid.
+    const last = "shellArgs" in options && Array.isArray(options.shellArgs) ? options.shellArgs.at(-1) : undefined
+    return last === undefined || command === undefined ? t.name === name : last === command
   })
 }
 
 function windowTerminal(
   session: TmuxSession,
   index: number,
-  parent: vscode.Terminal | undefined,
-  iconPath: vscode.IconPath | undefined
+  parent: vscode.Terminal | undefined
 ): vscode.Terminal {
   const name = windowTerminalName(session.name, index)
   const existing = findWindowTerminal(session.name, index, session.id)
@@ -63,20 +57,8 @@ function windowTerminal(
   return vscode.window.createTerminal({
     name,
     shellPath: "tmux",
-    shellArgs: viewSessionArgs(session.id, index),
-    ...(parent && { location: { parentTerminal: parent } }),
-    ...(iconPath && { iconPath })
+    shellArgs: viewSessionArgs(session.id, index, session.serverPid),
+    iconPath: new vscode.ThemeIcon(TERMINAL_ICON_ID),
+    ...(parent && { location: { parentTerminal: parent } })
   })
-}
-
-/**
- * The extension's tmux icon for terminals, one file per theme kind.
- * @param extensionUri - Root of the installed extension.
- * @returns Light and dark icon URIs.
- */
-export function terminalIconPath(extensionUri: vscode.Uri): vscode.IconPath {
-  return {
-    light: vscode.Uri.joinPath(extensionUri, TERMINAL_ICON.light),
-    dark: vscode.Uri.joinPath(extensionUri, TERMINAL_ICON.dark)
-  }
 }

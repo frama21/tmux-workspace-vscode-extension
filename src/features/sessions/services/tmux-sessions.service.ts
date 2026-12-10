@@ -6,22 +6,21 @@ import type { SessionsService, TmuxRunner } from "../types"
 /**
  * Creates the sessions service on top of a tmux runner.
  * @param run - Runner that executes tmux commands.
- * @returns Service that lists, creates, renames and kills sessions and windows.
+ * @returns Service that lists, creates, renames, captures and kills sessions and windows.
  */
 export function createSessionsService(run: TmuxRunner): SessionsService {
   return {
     async list() {
       try {
-        const raw = await run(["list-panes", "-a", "-F", LIST_FORMAT])
-        return { raw, sessions: parseListPanes(raw) }
+        return { sessions: parseListPanes(await run(["list-panes", "-a", "-F", LIST_FORMAT])) }
       } catch (error) {
         if (error instanceof TmuxCommandError && NO_SERVER_PATTERNS.some(p => p.test(error.stderr)))
-          return { raw: "", sessions: [] }
+          return { sessions: [] }
         throw error
       }
     },
-    async create(name) {
-      await run(["new-session", "-d", "-s", name])
+    async create(name, cwd) {
+      await run(["new-session", "-d", "-s", name, ...(cwd === undefined ? [] : ["-c", cwd])])
     },
     async newWindow(name, sessionId) {
       await run(["new-window", "-d", "-t", `${sessionId ?? `=${name}`}:`])
@@ -34,6 +33,9 @@ export function createSessionsService(run: TmuxRunner): SessionsService {
     },
     async renameWindow(name, windowIndex, newName, sessionId) {
       await run(["rename-window", "-t", `${sessionId ?? `=${name}`}:${windowIndex}`, newName])
+    },
+    capture(name, windowIndex, sessionId) {
+      return run(["capture-pane", "-p", "-t", `${sessionId ?? `=${name}`}:${windowIndex}`])
     },
     async kill(name, sessionId) {
       const rows = (

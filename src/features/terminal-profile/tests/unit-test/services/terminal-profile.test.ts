@@ -8,7 +8,6 @@ import { resolveTmuxProfile } from "../../../services"
 
 const service: SessionsService = {
   list: vi.fn<SessionsService["list"]>(async () => ({
-    raw: "",
     sessions: [{ name: "dev" }, { name: "ops" }] as never
   })),
   create: vi.fn<SessionsService["create"]>(async () => {}),
@@ -16,7 +15,8 @@ const service: SessionsService = {
   kill: vi.fn<SessionsService["kill"]>(async () => {}),
   killWindow: vi.fn<SessionsService["killWindow"]>(async () => {}),
   renameSession: vi.fn<SessionsService["renameSession"]>(async () => {}),
-  renameWindow: vi.fn<SessionsService["renameWindow"]>(async () => {})
+  renameWindow: vi.fn<SessionsService["renameWindow"]>(async () => {}),
+  capture: vi.fn<SessionsService["capture"]>(async () => "")
 }
 
 beforeEach(() => {
@@ -27,8 +27,8 @@ beforeEach(() => {
 describe("resolveTmuxProfile", () => {
   it("opens an existing session", async () => {
     vi.mocked(vscode.window.showQuickPick).mockResolvedValue("dev")
-    const iconPath = { light: "l", dark: "d" } as never
-    const profile = await resolveTmuxProfile(service, iconPath)
+    const iconPath = new vscode.ThemeIcon("tmux-workspace-logo")
+    const profile = await resolveTmuxProfile(service)
     expect(vi.mocked(vscode.window.showQuickPick).mock.calls[0]?.[0]).toEqual(["dev", "ops", NEW_SESSION_LABEL])
     expect(profile).toMatchObject({
       options: { name: "tmux: dev", shellPath: "tmux", shellArgs: ["new-session", "-A", "-s", "dev"], iconPath }

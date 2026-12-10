@@ -16,6 +16,24 @@ const killCalls = (calls: (readonly string[])[]) => calls.filter(c => c[0] === "
 const S = "\u001f"
 
 describe("sessions service", () => {
+  it("create starts the session in the given folder", async () => {
+    const { calls, run } = recorder()
+    await createSessionsService(run).create("app", "/work/app")
+    await createSessionsService(run).create("tmp")
+    expect(calls).toEqual([
+      ["new-session", "-d", "-s", "app", "-c", "/work/app"],
+      ["new-session", "-d", "-s", "tmp"]
+    ])
+  })
+  it("capture prints the window's active pane", async () => {
+    const { calls, run } = recorder(undefined, "screen")
+    expect(await createSessionsService(run).capture("dev", 2, "$4")).toBe("screen")
+    await createSessionsService(run).capture("dev", 0)
+    expect(calls).toEqual([
+      ["capture-pane", "-p", "-t", "$4:2"],
+      ["capture-pane", "-p", "-t", "=dev:0"]
+    ])
+  })
   it("kill uses exact match", async () => {
     const { calls, run } = recorder()
     await createSessionsService(run).kill("dev")
@@ -39,7 +57,7 @@ describe("sessions service", () => {
     "list treats %j as empty",
     async stderr => {
       const { run } = recorder(new TmuxCommandError(stderr))
-      expect(await createSessionsService(run).list()).toEqual({ raw: "", sessions: [] })
+      expect(await createSessionsService(run).list()).toEqual({ sessions: [] })
     }
   )
   it("list propagates other command errors", async () => {

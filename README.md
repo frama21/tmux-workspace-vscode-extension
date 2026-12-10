@@ -10,11 +10,14 @@ as a set of split terminals and keeps running when VS Code closes.
   command, and `● attached` marks what is open in a terminal.
 - **Open.** ▶ on a session opens all its windows as split terminals; ▶ on a window opens or focuses only that
   window. Opening again reuses the terminals that are already there.
+- **Workspace session.** The folder button in the view title opens the session named after your workspace
+  folder, and creates it in that folder the first time. One project, one session.
 - **Create and add.** `+` in the view title creates a session; `+` on a session row adds a window.
+- **Preview.** Hover a window row to see the last lines of its screen without opening it.
 - **Rename.** ✎ on a row, or right-click → Rename…, renames the session or window. Open terminals stay attached.
 - **Kill.** 🗑 on a session kills the session; 🗑 on a window kills that window and closes its terminal.
-- **Terminal profile.** Pick `tmux` from the terminal panel's `+` dropdown to attach to a session or start a new
-  one.
+- **Terminal profile.** Pick `tmux Workspace` from the terminal panel's `+` dropdown to attach to a session or start a new
+  one. Every tmux terminal, including VS Code's built-in `tmux` profile, shows the extension logo.
 
 Windows are shown through small hidden helper sessions (grouped with yours), so each terminal can show a different
 window. They disappear when their terminal closes and never appear in the list.
@@ -29,15 +32,16 @@ If tmux is not found, the sidebar says so instead of showing errors.
 
 ## Commands
 
-| Command                     | Where                           |
-| --------------------------- | ------------------------------- |
-| `tmux: Create tmux Session` | Command Palette, view title `+` |
-| `tmux: Open`                | Command Palette, ▶ on a row     |
-| `tmux: New Window`          | Command Palette, `+` on a row   |
-| `tmux: Kill Session`        | Command Palette, 🗑 on a row     |
-| `tmux: Kill Window`         | 🗑 on a window row               |
-| `tmux: Rename…`             | ✎ on a row, context menu        |
-| `tmux: Refresh`             | View title                      |
+| Command                        | Where                                     |
+| ------------------------------ | ----------------------------------------- |
+| `tmux: Create tmux Session`    | Command Palette, view title `+`           |
+| `tmux: Open Workspace Session` | Command Palette, view title folder button |
+| `tmux: Open`                   | Command Palette, ▶ on a row               |
+| `tmux: New Window`             | Command Palette, `+` on a row             |
+| `tmux: Kill Session`           | Command Palette, 🗑 on a row               |
+| `tmux: Kill Window`            | 🗑 on a window row                         |
+| `tmux: Rename…`                | ✎ on a row, context menu                  |
+| `tmux: Refresh`                | View title                                |
 
 The view refreshes every 3 seconds while it is visible and right after each command.
 

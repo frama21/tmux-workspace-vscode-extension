@@ -2,8 +2,11 @@
 
 ## Purpose
 
-Adds a "tmux" entry to the terminal panel's `+` dropdown (`tmuxWorkspace.profile`). Choosing it lists the existing
+Adds a "tmux Workspace" entry to the terminal panel's `+` dropdown (`tmuxWorkspace.profile`). Choosing it lists the existing
 sessions plus "New session…" and opens `tmux new-session -A -s <name>` in a new terminal.
+
+It also gives VS Code's built-in "tmux" profile the extension logo through `configurationDefaults`; uninstalling the
+extension brings the default icon back.
 
 Deliberate exception: the profile always opens a new tmux client; it never reuses an existing terminal.
 Nothing runs at activation; tmux is queried only when the profile is picked.

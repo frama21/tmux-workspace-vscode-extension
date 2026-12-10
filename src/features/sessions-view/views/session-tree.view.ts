@@ -1,17 +1,27 @@
 import * as vscode from "vscode"
 import { TmuxNotFoundError } from "@/features/sessions"
 import type { SessionsService, SessionsSnapshot, TmuxSession, TmuxWindow } from "@/features/sessions"
-import { POLL_INTERVAL_MS, TMUX_MISSING_CONTEXT_KEY } from "../constants"
-import { nodeAccessibilityLabel, sessionDescription, windowRowDescription } from "../helpers"
+import { ATTACH_COMMAND_ID, POLL_INTERVAL_MS, TMUX_MISSING_CONTEXT_KEY } from "../constants"
+import {
+  nodeAccessibilityLabel,
+  openLink,
+  previewText,
+  rowWindow,
+  sessionDescription,
+  windowRowDescription
+} from "../helpers"
 import type { SessionTreeNode } from "../types"
 
-const emptySnapshot: SessionsSnapshot = { raw: "", sessions: [] }
+const emptySnapshot: SessionsSnapshot = { sessions: [] }
 
 /** Sidebar tree: a row per session, grouping its windows when it has more than one; polls only while visible. */
 export class SessionTreeView implements vscode.TreeDataProvider<SessionTreeNode>, vscode.Disposable {
   private readonly emitter = new vscode.EventEmitter<SessionTreeNode | undefined>()
   readonly onDidChangeTreeData = this.emitter.event
   private snapshot: SessionsSnapshot | undefined
+  private snapshotKey = ""
+  /** Row whose tooltip was resolved last, i.e. the one hovered last. */
+  private previewed: SessionTreeNode | undefined
   private inFlight = false
   private missing = false
   private timer: ReturnType<typeof setInterval> | undefined
@@ -71,7 +81,35 @@ export class SessionTreeView implements vscode.TreeDataProvider<SessionTreeNode>
     }
     item.contextValue = node.kind
     item.accessibilityInformation = { label: nodeAccessibilityLabel(node) }
-    item.tooltip = nodeAccessibilityLabel(node)
+    // Rows that show one window get their tooltip, a preview of the screen, from resolveTreeItem on hover.
+    if (!rowWindow(node)) item.tooltip = nodeAccessibilityLabel(node)
+    return item
+  }
+
+  /**
+   * Fills the tooltip of a one-window row with the last lines of that window's screen.
+   * @param item - Tree item from getTreeItem.
+   * @param node - The row's node.
+   * @returns The item with its tooltip set.
+   */
+  async resolveTreeItem(item: vscode.TreeItem, node: SessionTreeNode): Promise<vscode.TreeItem> {
+    // VS Code resolves a tooltip once until its row is refreshed, and a refresh closes an open hover. So the
+    // previous row is refreshed only now that another row is hovered: its next hover captures the screen again.
+    if (this.previewed && this.previewed !== node) this.emitter.fire(this.previewed)
+    this.previewed = node
+    const window = rowWindow(node)
+    const tooltip = new vscode.MarkdownString()
+      .appendText(`${nodeAccessibilityLabel(node)} · `)
+      .appendMarkdown(openLink(node.target))
+    tooltip.isTrusted = { enabledCommands: [ATTACH_COMMAND_ID] }
+    if (window)
+      try {
+        const screen = previewText(await this.service.capture(node.session.name, window.index, node.session.id))
+        if (screen) tooltip.appendCodeblock(screen)
+      } catch {
+        // The window is gone; the next poll removes the row.
+      }
+    item.tooltip = tooltip
     return item
   }
 
@@ -80,9 +118,16 @@ export class SessionTreeView implements vscode.TreeDataProvider<SessionTreeNode>
     this.emitter.dispose()
   }
 
+  /**
+   * Refreshes the tree only when the sessions changed: a refresh closes the hover a user is reading.
+   * @param next - Sessions just listed.
+   */
   private apply(next: SessionsSnapshot): void {
-    if (this.snapshot?.raw === next.raw) return
+    const key = JSON.stringify(next.sessions)
+    if (key === this.snapshotKey) return
+    this.snapshotKey = key
     this.snapshot = next
+    this.previewed = undefined
     this.emitter.fire(undefined)
   }
 

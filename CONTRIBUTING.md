@@ -11,8 +11,11 @@ You need [Bun](https://bun.sh), tmux and VS Code 1.146 or later. The E2E tests o
 bun install
 bun run check          # must pass before every pull request
 bun run package        # builds tmux-workspace-<version>.vsix
-bun run install:local  # installs that .vsix into your VS Code
+bun run install:local  # installs a dev copy next to the Marketplace version
 ```
+
+`install:local` builds `tmux-workspace-dev-<version>.vsix`: extension id `frama21.tmux-workspace-dev`, ids
+`tmuxWorkspaceDev.*` and "(dev)" labels, so it never replaces the extension installed from the Marketplace.
 
 Press F5 in VS Code to start an Extension Development Host after `bun run build`, or use `bun run watch` while
 you work.

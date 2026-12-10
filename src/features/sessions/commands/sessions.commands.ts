@@ -1,6 +1,6 @@
 import * as vscode from "vscode"
 import { COMMAND_IDS } from "../constants"
-import { toRowName, toTarget, validateSessionName, validateWindowName } from "../helpers"
+import { toRowName, toSessionName, toTarget, validateSessionName, validateWindowName } from "../helpers"
 import { attachSession, findWindowTerminal, notifySessionsChanged } from "../services"
 import type { SessionsService, TmuxTarget } from "../types"
 
@@ -31,6 +31,22 @@ async function resolveTarget(
 }
 
 /**
+ * Opens the session named after a workspace folder, creating it in that folder first when it does not exist.
+ * @param service - Sessions service used to talk to tmux.
+ * @returns False when there is no folder or the folder pick was cancelled.
+ */
+async function openWorkspaceSession(service: SessionsService): Promise<boolean> {
+  const folders = vscode.workspace.workspaceFolders ?? []
+  const folder = folders.length > 1 ? await vscode.window.showWorkspaceFolderPick() : folders[0]
+  if (!folder) return false
+  const name = toSessionName(folder.name)
+  if (!(await service.list()).sessions.some(s => s.name === name))
+    await service.create(name, folder.uri.scheme === "file" ? folder.uri.fsPath : undefined)
+  await attachSession({ session: name }, service)
+  return true
+}
+
+/**
  * The action returns true when it did work; only then are listeners notified.
  * @param action - Work to run; errors are shown to the user.
  */
@@ -44,15 +60,12 @@ async function guarded(action: () => Promise<boolean>): Promise<void> {
 }
 
 /**
- * Registers the create, attach, new-window, rename, delete and kill-window commands and returns their disposables.
+ * Registers the create, open-workspace, attach, new-window, rename, delete and kill-window commands and returns
+ * their disposables.
  * @param service - Sessions service used to talk to tmux.
- * @param iconPath - Icon of the terminals it opens.
  * @returns Disposables of the registered commands.
  */
-export function registerSessionsCommands(
-  service: SessionsService,
-  iconPath?: vscode.IconPath
-): vscode.Disposable[] {
+export function registerSessionsCommands(service: SessionsService): vscode.Disposable[] {
   return [
     vscode.commands.registerCommand(COMMAND_IDS.create, () =>
       guarded(async () => {
@@ -65,11 +78,12 @@ export function registerSessionsCommands(
         return true
       })
     ),
+    vscode.commands.registerCommand(COMMAND_IDS.openWorkspace, () => guarded(() => openWorkspaceSession(service))),
     vscode.commands.registerCommand(COMMAND_IDS.attach, (arg?: unknown) =>
       guarded(async () => {
         const target = await resolveTarget(arg, service, "Attach to tmux session")
         if (!target) return false
-        await attachSession(target, service, iconPath)
+        await attachSession(target, service)
         return true
       })
     ),

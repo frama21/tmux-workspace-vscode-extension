@@ -7,6 +7,12 @@
       "icon": "$(add)"
     },
     {
+      "command": "tmuxWorkspace.openWorkspace",
+      "title": "Open Workspace Session",
+      "category": "tmux",
+      "icon": "$(root-folder)"
+    },
+    {
       "command": "tmuxWorkspace.newWindow",
       "title": "New Window",
       "category": "tmux",
@@ -32,7 +38,7 @@
     },
     {
       "command": "tmuxWorkspace.rename",
-      "title": "Rename\u2026",
+      "title": "Rename…",
       "category": "tmux",
       "icon": "$(edit)"
     }
@@ -46,7 +52,20 @@
       {
         "command": "tmuxWorkspace.rename",
         "when": "false"
+      },
+      {
+        "command": "tmuxWorkspace.openWorkspace",
+        "when": "workspaceFolderCount > 0"
       }
     ]
+  },
+  "icons": {
+    "tmux-workspace-logo": {
+      "description": "tmux Workspace logo",
+      "default": {
+        "fontPath": "./resources/logo.woff",
+        "fontCharacter": "\\E000"
+      }
+    }
   }
 }
