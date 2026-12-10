@@ -15,7 +15,6 @@ const fakeTerminal = (name: string, exitStatus?: object, creationOptions: object
 const pane = { id: "%0", pid: 1, command: "sh" }
 const service: SessionsService = {
   list: vi.fn<SessionsService["list"]>(async () => ({
-    raw: "",
     sessions: [
       {
         id: "$3",
@@ -34,7 +33,8 @@ const service: SessionsService = {
   kill: vi.fn<SessionsService["kill"]>(),
   killWindow: vi.fn<SessionsService["killWindow"]>(),
   renameSession: vi.fn<SessionsService["renameSession"]>(),
-  renameWindow: vi.fn<SessionsService["renameWindow"]>()
+  renameWindow: vi.fn<SessionsService["renameWindow"]>(),
+  capture: vi.fn<SessionsService["capture"]>()
 }
 
 beforeEach(() => {

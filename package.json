@@ -53,6 +53,12 @@
         "icon": "$(add)"
       },
       {
+        "command": "tmuxWorkspace.openWorkspace",
+        "title": "Open Workspace Session",
+        "category": "tmux",
+        "icon": "$(root-folder)"
+      },
+      {
         "command": "tmuxWorkspace.newWindow",
         "title": "New Window",
         "category": "tmux",
@@ -108,6 +114,11 @@
       },
       {
         "view": "tmuxWorkspace.sessions",
+        "contents": "[Open Workspace Session](command:tmuxWorkspace.openWorkspace)",
+        "when": "!tmuxWorkspace.tmuxMissing && workspaceFolderCount > 0"
+      },
+      {
+        "view": "tmuxWorkspace.sessions",
         "contents": "tmux was not found on this machine.",
         "when": "tmuxWorkspace.tmuxMissing"
       }
@@ -115,14 +126,19 @@
     "menus": {
       "view/title": [
         {
+          "command": "tmuxWorkspace.openWorkspace",
+          "when": "view == tmuxWorkspace.sessions && workspaceFolderCount > 0",
+          "group": "navigation@1"
+        },
+        {
           "command": "tmuxWorkspace.create",
           "when": "view == tmuxWorkspace.sessions",
-          "group": "navigation@1"
+          "group": "navigation@2"
         },
         {
           "command": "tmuxWorkspace.refresh",
           "when": "view == tmuxWorkspace.sessions",
-          "group": "navigation@2"
+          "group": "navigation@3"
         }
       ],
       "view/item/context": [
@@ -165,6 +181,10 @@
         {
           "command": "tmuxWorkspace.rename",
           "when": "false"
+        },
+        {
+          "command": "tmuxWorkspace.openWorkspace",
+          "when": "workspaceFolderCount > 0"
         }
       ]
     },

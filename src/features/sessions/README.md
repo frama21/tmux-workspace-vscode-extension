@@ -9,6 +9,9 @@ Opening is per window: each tmux window gets its own VS Code terminal (`tmux: <s
 hidden grouped **view session** (session option `@tmux-workspace-view`, `destroy-unattached on`). Opening a session
 opens all its windows split side by side. `list` hides view sessions; `kill` kills them with their session.
 
+Open Workspace Session opens the session named after the workspace folder (`.` and `:` become `_`), creating it
+in that folder first; a multi-root workspace asks which folder. `capture` returns a window's screen for previews.
+
 ## Public API (`@/features/sessions`)
 
 `activate`, `createSessionsService`, `createTmuxRunner`, `terminalName`, `validateSessionName`,
@@ -17,8 +20,9 @@ opens all its windows split side by side. `list` hides view sessions; `kill` kil
 
 ## Contributions (`contributes.json`)
 
-Commands `tmuxWorkspace.create`, `tmuxWorkspace.attach`, `tmuxWorkspace.delete`. The view and menus that show
-them belong to sessions-view.
+Commands `tmuxWorkspace.create`, `tmuxWorkspace.openWorkspace`, `tmuxWorkspace.attach`, `tmuxWorkspace.delete`
+and the others in `COMMAND_IDS`; the `tmux-workspace-logo` product icon. The view and menus that show them belong
+to sessions-view.
 
 ## Dependencies
 

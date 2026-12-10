@@ -1,3 +1,6 @@
+import { mkdtempSync, realpathSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { afterAll, describe, expect, it } from "vitest"
 import { TmuxCommandError, createTmuxRunner } from "../../api"
 import { createSessionsService } from "../../services"
@@ -44,6 +47,20 @@ describe("tmux sessions (isolated socket)", () => {
     expect(await names()).not.toContain("$0")
     await service.kill("#x")
     await service.kill("keepme")
+  })
+  it("starts a session in a folder and captures its screen", async () => {
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "tw-cwd-")))
+    await service.create("cwd", dir)
+    const index = (await service.list()).sessions.find(s => s.name === "cwd")?.windows[0]?.index ?? 0
+    await run(["send-keys", "-t", "=cwd:", "echo at:$PWD", "Enter"])
+    let screen = ""
+    for (let i = 0; i < 50 && !screen.includes(`at:${dir}`); i++) {
+      await new Promise(resolve => setTimeout(resolve, 100))
+      screen = await service.capture("cwd", index)
+    }
+    expect(screen).toContain(`at:${dir}`)
+    await service.kill("cwd")
+    rmSync(dir, { recursive: true })
   })
   it("lists a grouped session with the same pane under both sessions", async () => {
     await run(["new-session", "-d", "-s", "ga"])

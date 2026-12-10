@@ -4,7 +4,8 @@ export const COMMAND_IDS = {
   newWindow: "tmuxWorkspace.newWindow",
   delete: "tmuxWorkspace.delete",
   killWindow: "tmuxWorkspace.killWindow",
-  rename: "tmuxWorkspace.rename"
+  rename: "tmuxWorkspace.rename",
+  openWorkspace: "tmuxWorkspace.openWorkspace"
 } as const
 
 /** Product icon (`contributes.icons`, `resources/logo.woff`) shown on tmux terminals. */

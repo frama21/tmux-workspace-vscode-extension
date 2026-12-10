@@ -1,5 +1,5 @@
 export { parseListPanes } from "./tmux-format.helpers"
-export { validateSessionName } from "./session-name.helpers"
+export { toSessionName, validateSessionName } from "./session-name.helpers"
 export { validateWindowName } from "./window-name.helpers"
 export { terminalName, windowTerminalName } from "./terminal-name.helpers"
 export { viewSessionArgs } from "./view-session.helpers"

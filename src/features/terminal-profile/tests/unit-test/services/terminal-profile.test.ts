@@ -8,7 +8,6 @@ import { resolveTmuxProfile } from "../../../services"
 
 const service: SessionsService = {
   list: vi.fn<SessionsService["list"]>(async () => ({
-    raw: "",
     sessions: [{ name: "dev" }, { name: "ops" }] as never
   })),
   create: vi.fn<SessionsService["create"]>(async () => {}),
@@ -16,7 +15,8 @@ const service: SessionsService = {
   kill: vi.fn<SessionsService["kill"]>(async () => {}),
   killWindow: vi.fn<SessionsService["killWindow"]>(async () => {}),
   renameSession: vi.fn<SessionsService["renameSession"]>(async () => {}),
-  renameWindow: vi.fn<SessionsService["renameWindow"]>(async () => {})
+  renameWindow: vi.fn<SessionsService["renameWindow"]>(async () => {}),
+  capture: vi.fn<SessionsService["capture"]>(async () => "")
 }
 
 beforeEach(() => {

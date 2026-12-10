@@ -7,6 +7,12 @@
       "icon": "$(add)"
     },
     {
+      "command": "tmuxWorkspace.openWorkspace",
+      "title": "Open Workspace Session",
+      "category": "tmux",
+      "icon": "$(root-folder)"
+    },
+    {
       "command": "tmuxWorkspace.newWindow",
       "title": "New Window",
       "category": "tmux",
@@ -46,6 +52,10 @@
       {
         "command": "tmuxWorkspace.rename",
         "when": "false"
+      },
+      {
+        "command": "tmuxWorkspace.openWorkspace",
+        "when": "workspaceFolderCount > 0"
       }
     ]
   },

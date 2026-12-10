@@ -7,13 +7,14 @@ import { onDidChangeSessions } from "../../../services"
 import type { SessionsService } from "../../../types"
 
 const service: SessionsService = {
-  list: vi.fn<SessionsService["list"]>(async () => ({ raw: "", sessions: [] })),
+  list: vi.fn<SessionsService["list"]>(async () => ({ sessions: [] })),
   create: vi.fn<SessionsService["create"]>(async () => {}),
   newWindow: vi.fn<SessionsService["newWindow"]>(async () => {}),
   kill: vi.fn<SessionsService["kill"]>(async () => {}),
   killWindow: vi.fn<SessionsService["killWindow"]>(async () => {}),
   renameSession: vi.fn<SessionsService["renameSession"]>(async () => {}),
-  renameWindow: vi.fn<SessionsService["renameWindow"]>(async () => {})
+  renameWindow: vi.fn<SessionsService["renameWindow"]>(async () => {}),
+  capture: vi.fn<SessionsService["capture"]>(async () => "")
 }
 const dev = {
   id: "$1",
@@ -137,19 +138,56 @@ describe("rename command", () => {
 
 describe("attach command", () => {
   it("does not notify when the picker is cancelled", async () => {
-    vi.mocked(service.list).mockResolvedValueOnce({ raw: "", sessions: [dev, { ...dev, id: "$2", name: "b" }] })
+    vi.mocked(service.list).mockResolvedValueOnce({ sessions: [dev, { ...dev, id: "$2", name: "b" }] })
     vi.mocked(vscode.window.showQuickPick).mockResolvedValue(undefined)
     await handler(COMMAND_IDS.attach)()
     expect(vscode.window.createTerminal).not.toHaveBeenCalled()
     expect(fired).not.toHaveBeenCalled()
   })
   it("takes the only session without a picker and notifies", async () => {
-    const snapshot = { raw: "", sessions: [dev] }
+    const snapshot = { sessions: [dev] }
     vi.mocked(service.list).mockResolvedValueOnce(snapshot).mockResolvedValueOnce(snapshot)
     vi.mocked(vscode.window.createTerminal).mockReturnValue({ show: () => {} })
     await handler(COMMAND_IDS.attach)()
     expect(vscode.window.showQuickPick).not.toHaveBeenCalled()
     expect(vscode.window.createTerminal).toHaveBeenCalledWith(expect.objectContaining({ name: "tmux: dev:0" }))
     expect(fired).toHaveBeenCalledTimes(1)
+  })
+})
+
+const folder = (name: string) => ({ name, uri: { scheme: "file", fsPath: `/work/${name}` } })
+
+describe("open workspace session command", () => {
+  beforeEach(() => vi.mocked(vscode.window.createTerminal).mockReturnValue({ show: () => {} }))
+
+  it("does nothing without a workspace folder", async () => {
+    await handler(COMMAND_IDS.openWorkspace)()
+    expect(service.list).not.toHaveBeenCalled()
+    expect(fired).not.toHaveBeenCalled()
+  })
+  it("creates the session in the folder, then opens it", async () => {
+    vscode.workspace.workspaceFolders = [folder("my.app")]
+    const created = { ...dev, id: "$9", name: "my_app" }
+    vi.mocked(service.list)
+      .mockResolvedValueOnce({ sessions: [dev] })
+      .mockResolvedValueOnce({ sessions: [created] })
+    await handler(COMMAND_IDS.openWorkspace)()
+    expect(service.create).toHaveBeenCalledWith("my_app", "/work/my.app")
+    expect(vscode.window.createTerminal).toHaveBeenCalledWith(expect.objectContaining({ name: "tmux: my_app:0" }))
+    expect(fired).toHaveBeenCalledTimes(1)
+  })
+  it("opens an existing session without creating it", async () => {
+    vscode.workspace.workspaceFolders = [folder("dev")]
+    vi.mocked(service.list).mockResolvedValue({ sessions: [dev] })
+    await handler(COMMAND_IDS.openWorkspace)()
+    expect(service.create).not.toHaveBeenCalled()
+    expect(vscode.window.createTerminal).toHaveBeenCalledWith(expect.objectContaining({ name: "tmux: dev:0" }))
+  })
+  it("asks which folder in a multi-root workspace", async () => {
+    vscode.workspace.workspaceFolders = [folder("a"), folder("b")]
+    vi.mocked(vscode.window.showWorkspaceFolderPick).mockResolvedValue(undefined)
+    await handler(COMMAND_IDS.openWorkspace)()
+    expect(vscode.window.showWorkspaceFolderPick).toHaveBeenCalled()
+    expect(service.list).not.toHaveBeenCalled()
   })
 })

@@ -12,3 +12,17 @@ export function validateSessionName(input: string): string | undefined {
   if (/[\u0000-\u001f\u007f]/.test(input)) return "Session name cannot contain control characters."
   return undefined
 }
+
+/**
+ * Turns a folder name into a valid tmux session name: tmux forbids "." and ":", and reads a leading "$" or a
+ * "#{", "#(", "#[" as an id or a format.
+ * @param folderName - Name of the workspace folder.
+ * @returns The session name.
+ */
+export function toSessionName(folderName: string): string {
+  return folderName
+    .trim()
+    .replace(/[.:]/g, "_")
+    .replace(/^\$/, "_")
+    .replace(/#(?=[{([])/g, "_")
+}
