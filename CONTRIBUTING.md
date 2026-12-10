@@ -116,7 +116,9 @@ outside VS Code, and a slow or hanging tmux.
 
 ## Release
 
-1. Bump `version` in `package.json` and add a `CHANGELOG.md` entry.
-2. `bun run check`, then `bun run package`.
-3. `bunx @vscode/vsce publish --packagePath tmux-workspace-<version>.vsix` with a Marketplace token for the
-   `frama21` publisher.
+1. Bump `version` in `package.json`, add a `CHANGELOG.md` entry, and merge to `main`.
+2. Tag that commit `v<version>` and push the tag: `git tag v1.1.0 && git push origin v1.1.0`.
+3. `.github/workflows/publish.yml` checks that the tag matches `package.json`, runs `bun run check` and the E2E
+   tests, builds the `.vsix`, waits for approval in the `release` environment, then publishes to the VS Code
+   Marketplace and Open VSX with trusted publishing (OIDC). No token is stored; both registries trust the
+   workflow `publish.yml` with environment `release` of this repository.
