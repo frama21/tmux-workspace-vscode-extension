@@ -1,6 +1,6 @@
 import * as vscode from "vscode"
 import { TERMINAL_ICON_ID } from "../constants"
-import { viewSessionArgs, windowTerminalName } from "../helpers"
+import { viewSessionArgs, viewSessionCommand, windowTerminalName } from "../helpers"
 import type { SessionsService, TmuxSession, TmuxTarget } from "../types"
 
 /**
@@ -36,12 +36,12 @@ export function findWindowTerminal(
   sessionId?: string
 ): vscode.Terminal | undefined {
   const name = windowTerminalName(sessionName, windowIndex)
-  const args = sessionId === undefined ? undefined : viewSessionArgs(sessionId, windowIndex).join(" ")
+  const command = sessionId === undefined ? undefined : viewSessionCommand(sessionId, windowIndex)
   return vscode.window.terminals.find(t => {
     const options = t.creationOptions
-    const shellArgs =
-      "shellArgs" in options && Array.isArray(options.shellArgs) ? options.shellArgs.join(" ") : undefined
-    return shellArgs === undefined || args === undefined ? t.name === name : shellArgs === args
+    // The last argument is the view-session command, which does not depend on the server pid.
+    const last = "shellArgs" in options && Array.isArray(options.shellArgs) ? options.shellArgs.at(-1) : undefined
+    return last === undefined || command === undefined ? t.name === name : last === command
   })
 }
 
@@ -57,7 +57,7 @@ function windowTerminal(
   return vscode.window.createTerminal({
     name,
     shellPath: "tmux",
-    shellArgs: viewSessionArgs(session.id, index),
+    shellArgs: viewSessionArgs(session.id, index, session.serverPid),
     iconPath: new vscode.ThemeIcon(TERMINAL_ICON_ID),
     ...(parent && { location: { parentTerminal: parent } })
   })

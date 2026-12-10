@@ -1,7 +1,7 @@
 import * as vscode from "@/test/global-mocks/vscode"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { resetVscodeMock } from "@/test/global-mocks/vscode"
-import { viewSessionArgs } from "../../../helpers"
+import { viewSessionArgs, viewSessionCommand } from "../../../helpers"
 import { attachSession, findWindowTerminal } from "../../../services"
 import type { SessionsService } from "../../../types"
 
@@ -46,22 +46,17 @@ beforeEach(() => {
 
 describe("viewSessionArgs", () => {
   it("groups with the session, marks it, and selects the window", () =>
-    expect(viewSessionArgs("$3", 1)).toEqual([
-      "new-session",
+    expect(viewSessionCommand("$3", 1)).toBe(
+      "new-session -t '$3' ; set-option @tmux-workspace-view '$3' ; set-option destroy-unattached on ; select-window -t ':1'"
+    ))
+  it("runs the view commands only while the id still names a session of the same server", () =>
+    expect(viewSessionArgs("$3", 1, 4242)).toEqual([
+      "if-shell",
+      "-F",
       "-t",
       "$3",
-      ";",
-      "set-option",
-      "@tmux-workspace-view",
-      "$3",
-      ";",
-      "set-option",
-      "destroy-unattached",
-      "on",
-      ";",
-      "select-window",
-      "-t",
-      ":1"
+      "#{==:#{pid}:#{session_id},4242:$3}",
+      viewSessionCommand("$3", 1)
     ]))
 })
 
@@ -74,14 +69,14 @@ describe("attachSession", () => {
     expect(calls[0]).toEqual({
       name: "tmux: dev:0",
       shellPath: "tmux",
-      shellArgs: viewSessionArgs("$3", 0),
+      shellArgs: viewSessionArgs("$3", 0, 1),
       iconPath
     })
     const first = vi.mocked(vscode.window.createTerminal).mock.results[0]?.value
     expect(calls[1]).toEqual({
       name: "tmux: dev:1",
       shellPath: "tmux",
-      shellArgs: viewSessionArgs("$3", 1),
+      shellArgs: viewSessionArgs("$3", 1, 1),
       iconPath,
       location: { parentTerminal: first }
     })
@@ -116,14 +111,19 @@ describe("attachSession", () => {
 })
 
 describe("findWindowTerminal", () => {
-  const args = { shellArgs: viewSessionArgs("$3", 1) }
+  const args = { shellArgs: viewSessionArgs("$3", 1, 1) }
   it("finds a terminal by its tmux arguments after the session was renamed", () => {
     const t = fakeTerminal("tmux: old:1", undefined, args)
     vscode.window.terminals = [t]
     expect(findWindowTerminal("new", 1, "$3")).toBe(t)
   })
+  it("finds a terminal whose arguments were made for an earlier server pid", () => {
+    const t = fakeTerminal("tmux: dev:1", undefined, { shellArgs: viewSessionArgs("$3", 1, 99) })
+    vscode.window.terminals = [t]
+    expect(findWindowTerminal("dev", 1, "$3")).toBe(t)
+  })
   it("does not take another session's terminal that has the same name", () => {
-    vscode.window.terminals = [fakeTerminal("tmux: dev:1", undefined, { shellArgs: viewSessionArgs("$9", 1) })]
+    vscode.window.terminals = [fakeTerminal("tmux: dev:1", undefined, { shellArgs: viewSessionArgs("$9", 1, 1) })]
     expect(findWindowTerminal("dev", 1, "$3")).toBeUndefined()
   })
   it("falls back to the name when the terminal's arguments are unknown", () => {

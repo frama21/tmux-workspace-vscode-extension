@@ -3,6 +3,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { afterAll, describe, expect, it } from "vitest"
 import { TmuxCommandError, createTmuxRunner } from "../../api"
+import { viewSessionArgs } from "../../helpers"
 import { createSessionsService } from "../../services"
 
 const run = createTmuxRunner({ socketName: "tmux-workspace-test" })
@@ -61,6 +62,19 @@ describe("tmux sessions (isolated socket)", () => {
     expect(screen).toContain(`at:${dir}`)
     await service.kill("cwd")
     rmSync(dir, { recursive: true })
+  })
+  it("a window terminal's arguments do nothing for an id of another server or a gone session", async () => {
+    await service.create("live")
+    const live = (await service.list()).sessions.find(s => s.name === "live")
+    if (!live) throw new Error("no session")
+    // Every session, hidden view sessions included: a stray view session would be hidden from list().
+    const all = async () => (await run(["list-sessions", "-F", "#{session_name}"])).trim().split("\n").toSorted()
+    const before = await all()
+    // As after a tmux restart: same id, other server pid. Then an id that no longer exists on this server.
+    await run(viewSessionArgs(live.id, 0, live.serverPid + 1))
+    await run(viewSessionArgs("$999", 0, live.serverPid))
+    expect(await all()).toEqual(before)
+    await service.kill("live")
   })
   it("lists a grouped session with the same pane under both sessions", async () => {
     await run(["new-session", "-d", "-s", "ga"])
